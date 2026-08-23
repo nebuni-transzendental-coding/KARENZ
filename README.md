@@ -1,6 +1,6 @@
 **Typ:** Forschungsartefakt · keine Anwendung
-**Status:** 6/6 Falsifizierer bestätigt · 0 Invariantenverletzungen in 2000 Läufen · Gegenprobe 200/200 erkannt (`py karenz.py falsifiziere`, `py karenz.py beweise`, 23.08.2026)
-**Läuft:** `py karenz.py demo` — keine Abhängigkeiten, reine Standardbibliothek, Python 3.12
+**Status:** 6/6 Falsifizierer bestätigt · 0 Invariantenverletzungen in 2000 Läufen · Gegenprobe 200/200 erkannt (`python karenz.py falsifiziere`, `python karenz.py beweise`, 23.08.2026)
+**Läuft:** `python karenz.py demo` — keine Abhängigkeiten, reine Standardbibliothek, Python 3.12
 **Nicht enthalten:** Turing-Vollständigkeit, Nebenläufigkeit, Zeit, Sicherheit/Zugriffskontrolle, Neuheitsanspruch
 
 Dieses Repo behauptet nichts über Reife im Sinne von Produktqualität. Die Prämisse ist
@@ -14,7 +14,7 @@ eine bewusste Setzung, gewählt weil sie einen ingenieurmäßig unmotivierten Zu
 gelesenen Wert nichts beiträgt.**
 
 ```
-$ py karenz.py demo
+$ python karenz.py demo
 
 D1  naiv.krz                     42
 D2  optimiert.krz                unreif (reife 0 / karenz 3)
@@ -68,10 +68,10 @@ Keine Installation, keine Abhängigkeiten, Python 3.12, nur Standardbibliothek.
 Auf Windows heißt der Interpreter `py`, nicht `python`.
 
 ```bash
-py karenz.py demo            # die fünf Demo-Zeilen oben
-py karenz.py falsifiziere    # die sechs Falsifizierer T1–T6
-py karenz.py beweise         # 2000 Zufallsprogramme + Gegenprobe
-py karenz.py lauf programme/naiv.krz
+python karenz.py demo            # die fünf Demo-Zeilen oben
+python karenz.py falsifiziere    # die sechs Falsifizierer T1–T6
+python karenz.py beweise         # 2000 Zufallsprogramme + Gegenprobe
+python karenz.py lauf programme/naiv.krz
 ```
 
 Die Schalter (`--herzschlag`, `--interning`, `--karenz=const:K`,
@@ -88,9 +88,9 @@ Umstrukturierung des Repos.
 
 | Befehl | Ergebnis |
 |---|---|
-| `py karenz.py demo` | 5 Demo-Zeilen, identisch mit `CONCEPT.md` §1 und `DESIGN.md` §6 |
-| `py karenz.py falsifiziere` | **6 von 6** Erwartungen bestätigt (T1–T6) |
-| `py karenz.py beweise` | 2000 Zufallsprogramme à 15 Instruktionen, 6860 Lesungen davon 2582 gelungen, **0 Invariantenverletzungen**; Gegenprobe: 200 Läufe unter absichtlich verletzter Invariante, **200 von 200** vom Prüfer entdeckt |
+| `python karenz.py demo` | 5 Demo-Zeilen, identisch mit `CONCEPT.md` §1 und `DESIGN.md` §6 |
+| `python karenz.py falsifiziere` | **6 von 6** Erwartungen bestätigt (T1–T6) |
+| `python karenz.py beweise` | 2000 Zufallsprogramme à 15 Instruktionen, 6860 Lesungen davon 2582 gelungen, **0 Invariantenverletzungen**; Gegenprobe: 200 Läufe unter absichtlich verletzter Invariante, **200 von 200** vom Prüfer entdeckt |
 
 Der Zufallslauf ist über einen festen Seed reproduzierbar.
 
