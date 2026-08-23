@@ -1,0 +1,11 @@
+# D4 / T1 -- der Programm-Falsifizierer, mitgeliefert (CONCEPT.md 6.1).
+# c, d, q berechnen dasselbe Ergebnis noch einmal. Ihr Kegel ist zu dem von p
+# disjunkt, also reift p -- bezahlt mit NUETZLICHER Arbeit.
+a := 6
+b := 7
+p := a * b
+c := 6
+d := 7
+q := c * d
+zeige p
+zeige q

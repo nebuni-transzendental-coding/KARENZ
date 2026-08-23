@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# Editoren / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Nicht zur Veröffentlichung bestimmt
+private/

@@ -1,0 +1,9 @@
+# D3 -- hundert Schritte, alle am Ziel.
+# Jede Iteration bindet p an eine neue Zelle, deren Kegel den alten enthaelt:
+# die Karenz waechst um 1, die Reife bleibt 0.
+a := 6
+b := 7
+p := a * b
+z := 0
+wiederhole 100: p := p + z
+zeige p

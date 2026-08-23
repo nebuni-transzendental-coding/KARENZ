@@ -1,0 +1,6 @@
+# D2 -- dieselbe Rechnung, toter Code entfernt.
+# m, n, o werden nirgends verwendet. Genau das entfernt jeder Optimierer.
+a := 6
+b := 7
+p := a * b
+zeige p

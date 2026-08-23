@@ -1,0 +1,5 @@
+# T4 -- ein zweiter, unabhaengiger Mieter derselben Welt (bricht H1).
+# Kennt das erste Programm nicht, teilt keine Zelle mit ihm -- und reift dessen
+# Werte deshalb gratis.
+x := 1
+wiederhole 20: x := x + x

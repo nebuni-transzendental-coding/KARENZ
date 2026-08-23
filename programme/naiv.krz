@@ -1,0 +1,10 @@
+# D1 -- die Referenz.
+# Drei Ballastschritte, genau die Karenz von p. Eine Zeile weniger, und das
+# Programm schweigt.
+a := 6
+b := 7
+p := a * b
+m := 6
+n := m + m
+o := n + n
+zeige p

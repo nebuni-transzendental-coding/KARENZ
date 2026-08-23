@@ -1,0 +1,9 @@
+# T6 -- warum 'zeige' kein Schritt sein darf.
+# Unter --zeige-ist-schritt liest sich dieses Programm beim dritten Versuch
+# selbst reif. Ohne den Schalter bleibt es dreimal stumm.
+a := 6
+b := 7
+p := a * b
+zeige p
+zeige p
+zeige p

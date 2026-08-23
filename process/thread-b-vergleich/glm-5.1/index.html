@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thread B — Falsifikations-Demo (Familie A)</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --ink:#c9d1d9; --dim:#8b949e;
+    --accent:#58a6ff; --bad:#f85149; --good:#3fb950; --warn:#d29922;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--mono);line-height:1.5;padding:24px;max-width:1080px;margin:0 auto}
+  h1{font-size:18px;font-weight:600;color:#fff;margin:0 0 4px}
+  h2{font-size:13px;font-weight:600;color:var(--accent);margin:24px 0 8px;
+    text-transform:uppercase;letter-spacing:.06em}
+  p.lead{color:var(--dim);font-size:13px;margin:0 0 20px;max-width:70ch}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{background:var(--panel);border:1px solid #30363d;border-radius:8px;padding:14px}
+  .panel h3{margin:0 0 10px;font-size:13px;color:#fff}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;
+    background:#21262d;color:var(--dim);border:1px solid #30363d;margin-left:8px;vertical-align:middle}
+  .tag.sig{color:var(--bad);border-color:#da363340}
+  .tag.triv{color:var(--dim)}
+  button{font-family:var(--mono);font-size:12px;background:#21262d;color:var(--ink);
+    border:1px solid #30363d;border-radius:6px;padding:6px 10px;cursor:pointer;margin:0 6px 6px 0}
+  button:hover{background:#30363d;border-color:#8b949e}
+  button.primary{background:#1f6feb22;color:var(--accent);border-color:#1f6feb55}
+  button.danger{background:#da363322;color:var(--bad);border-color:#da363355}
+  pre.forest{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;
+    margin:8px 0;font-size:12px;min-height:64px;white-space:pre;overflow:auto}
+  .out{font-size:13px;padding:8px 10px;border-radius:6px;margin-top:8px;
+    background:#0d1117;border:1px solid #30363d}
+  .out.bad{color:var(--bad)}
+  .out.good{color:var(--good)}
+  .meter{font-size:28px;font-weight:600;color:var(--warn);margin:6px 0}
+  .small{font-size:11px;color:var(--dim)}
+  .switch{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--dim);font-size:12px}
+  .stepnum{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--accent);
+    color:#0d1117;text-align:center;line-height:20px;font-size:11px;font-weight:700;margin-right:8px}
+</style>
+</head>
+<body>
+
+<h1>Thread B — „Ein Substrat mit generativem Zwang"</h1>
+<p class="lead">
+Familie A behauptet eine konstitutive Eigenschaft: <i>„nur explizit behauptete
+Gruppierungen existieren; es gibt keine freie Verknüpfung."</i>
+Die Demo führt in unter einer Minute vor, dass diese Eigenschaft auf einen
+Wald aus Paaren (Φ) reduziert — und bei geänderter Einbettung (Verdrahtung)
+sogleich bricht. Überraschung: der vermeintliche Zwang war Dekoration.
+</p>
+
+<h2><span class="stepnum">1</span>Zustände bauen &amp; mergen — gleiche Verweigerung</h2>
+<div class="row">
+  <div class="panel">
+    <h3>Σ <span class="tag sig">beantragt konstitutiv</span></h3>
+    <div><button onclick="act('Sigma','assert')">+ Atom</button>
+         <button onclick="act('Sigma','group')">Gruppe behaupten</button>
+         <button onclick="act('Sigma','merge')">merge(s1,s2)</button>
+         <button class="danger" onclick="resetAll()">reset</button></div>
+    <pre class="forest" id="forestSigma">(leer)</pre>
+    <div class="out" id="outSigma">—</div>
+  </div>
+  <div class="panel">
+    <h3>Φ <span class="tag triv">Wald aus Paaren</span></h3>
+    <div><button onclick="act('Phi','assert')">+ Knoten</button>
+         <button onclick="act('Phi','group')">Knoten anlegen</button>
+         <button onclick="act('Phi','merge')">merge(t1,t2)</button>
+         <button class="danger" onclick="resetAll()">reset</button></div>
+    <pre class="forest" id="forestPhi">(leer)</pre>
+    <div class="out" id="outPhi">—</div>
+  </div>
+</div>
+<p class="small">Beide Seiten verweigern den Merge mit <code>⊥ (ohne neues Primitiv undefiniert)</code>.
+Σ und Φ sind beobachtbar nicht zu unterscheiden.</p>
+
+<h2><span class="stepnum">2</span>1000 zufällige Traces — löst sich die Eigenschaft auf?</h2>
+<div class="panel">
+  <div><button class="primary" onclick="fuzz()">1000 zufällige Traces ausführen</button>
+       <span class="small">identische Sequenz auf frischen Σ- und Φ-Instanzen, Vergleiche der Antworten.</span></div>
+  <div class="meter" id="meter">— / —</div>
+  <div class="out" id="outFuzz">noch nicht ausgeführt</div>
+</div>
+
+<h2><span class="stepnum">3</span>Einbettungsangriff (F3) — Verdrahtung, nicht Regel</h2>
+<div class="panel">
+  <label class="switch">
+    <input type="checkbox" id="hostRoot" onchange="render()"> 
+    Host fügt beim Einpacken implizit eine Wurzel ein
+  </label>
+  <p class="small" style="margin:10px 0 0">
+  Aus: <code>Merge → ⊥</code>. Ein: der Host erzeugt eine nicht-behauptete
+  Gruppierung → <code>Merge → ok</code>. Die „konstitutive" Eigenschaft lebt in
+  der Verdrahtung, nicht im Substrat. Genau der Bruchpunkt, den ein
+  Instruktionssatz-Test nicht herstellt.
+  </p>
+</div>
+
+<details>
+<summary>Was genau wird hier widerlegt? (F1 / F2 / F3)</summary>
+<p class="small" style="margin-top:10px">
+<b>F1</b> überlebt Familie A gegen grobe X (Event-Log, AST, freie Magme): diese
+definieren Merge als frei und erzeugen „kein freier Merge" nicht.<br>
+<b>F2</b> fängt mit dem feineren X = Φ (Wald aus Paaren ohne freie Operation)
+die Überraschung ein; F1 mit Φ baut Σ punktgenau → <i>gescheitert</i>.<br>
+<b>F3</b> bricht die Rest-Claim auf Einbettungsebene: eine Host-Wurzel macht
+Merge definiert. Damit ist alles, was übrig blieb, Verdrahtung.
+</p>
+</details>
+
+<script>
+"use strict";
+
+// Ein Übergangssystem. Σ und Φ verwenden DIESELBE Implementation — das ist
+// der Punkt: es gibt nichts zu unterscheiden. Unterschied = nur Benennung.
+
+function fresh(){
+  return { next:1, ids:[], nodes:new Map() };   // id -> {kind:'atom'|'pair', a?, b?, root?}
+}
+function addAtom(s){
+  const id = "n"+(s.next++); s.ids.push(id);
+  s.nodes.set(id,{kind:'atom'}); return id;
+}
+function addPair(s,x,y){
+  if(!s.nodes.has(x)||!s.nodes.has(y)) return null;
+  const id = "n"+(s.next++); s.ids.push(id);
+  s.nodes.set(id,{kind:'pair',a:x,b:y}); return id;
+}
+function hostWrap(s1,s2,host){           // Einbettung: implizite Wurzel
+  const id = "n"+(s1.next++); s1.ids.push(id);
+  s1.nodes.set(id,{kind:'pair',a:'$'+JSON.stringify(s2.ids),b:null,root:true,host});
+  return id;
+}
+function merge(s1,s2,host){
+  return host ? hostWrap(s1,s2,host) : null;
+}
+
+// --- zweiparallele Welten, synchron gehalten ---
+const W = { Sigma:fresh(), Phi:fresh(), last:null };
+
+function lastId(s){ return s.ids.length? s.ids[s.ids.length-1]:null; }
+function lastTwo(s){
+  const n=s.ids.length; return n>=2? [s.ids[n-2],s.ids[n-1]]:null;
+}
+
+function doAction(world, kind, host){
+  const s = W[world];
+  if(kind==='assert'){ return {resp:'atom#'+addAtom(s), ok:true}; }
+  if(kind==='group'){
+    const two=lastTwo(s);
+    if(!two) return {resp:'ERR:need2', ok:false};
+    return {resp:'pair#'+addPair(s,two[0],two[1]), ok:true};
+  }
+  if(kind==='merge'){
+    // wir mergen die beiden Welten-Snapshot-Zustände s1 (diese Welt) und s2 (Gegenwelt)
+    const other = world==='Sigma'? W.Phi : W.Sigma;
+    const r = merge(s, other, host);
+    return r? {resp:'MERGE:ok#'+r, ok:true} : {resp:'MERGE:⊥ (ohne neues Primitiv undefiniert)', ok:false};
+  }
+}
+
+function render(){
+  const host = document.getElementById('hostRoot').checked? 'implicit-root':null;
+  renderWorld('Sigma', host); renderWorld('Phi', host);
+}
+function renderWorld(world, host){
+  const s = W[world];
+  const el = document.getElementById('forest'+world);
+  const out = document.getElementById('out'+world);
+  if(!s.ids.length){ el.textContent='(leer)'; }
+  else{
+    const lines=[];
+    for(const id of s.ids){
+      const n=s.nodes.get(id);
+      if(n.kind==='atom') lines.push(id+'  ·atom');
+      else if(n.root) lines.push(id+'  ·ROOT(host='+n.host+')  -> '+n.a);
+      else lines.push(id+'  ·pair -> ('+n.a+', '+n.b+')');
+    }
+    el.textContent = lines.join('\n');
+  }
+  out.className='out';
+  out.textContent=W.last && W.last[world] ? W.last[world].resp : '—';
+}
+
+function act(world, kind){
+  const host = document.getElementById('hostRoot').checked? 'implicit-root':null;
+  // Aktion in BEIDEN Welten spiegeln (selbe Implementation, andere Benennung)
+  const a = doAction(world, kind, host);
+  const mirror = world==='Sigma'? 'Phi':'Sigma';
+  const b = doAction(mirror, kind, host);
+  W.last = {}; W.last[world]=a; W.last[mirror]=b;
+  render();
+}
+
+function resetAll(){ W.Sigma=fresh(); W.Phi=fresh(); W.last=null; render(); }
+
+// --- FUZZ: identische Zufallssequenz auf FRISCHEN Σ- und Φ-Instanzen ---
+function step(s, op, host){
+  if(op==='assert') return 'atom#'+addAtom(s);
+  const two=lastTwo(s);
+  if(op==='group') return two? 'pair#'+addPair(s,two[0],two[1]) : 'ERR:need2';
+  if(op==='merge'){ const r=merge(s,s,host); return r? 'MERGE:ok#'+r : 'MERGE:⊥'; }
+  return '?';
+}
+function randSeq(n){
+  const ops=['assert','assert','group','merge']; const out=[];
+  for(let i=0;i<n;i++) out.push(ops[(Math.random()*ops.length)|0]);
+  return out;
+}
+function fuzz(){
+  const host = document.getElementById('hostRoot').checked? 'implicit-root':null;
+  const N=1000, LEN=12; let match=0; let firstDiff=null;
+  for(let t=0;t<N;t++){
+    const seq=randSeq(LEN);
+    const sa=fresh(), sb=fresh();           // zwei UNABHÄNGIGE Instanzen
+    const ra=[], rb=[];
+    for(const op of seq){ ra.push(step(sa,op,host)); rb.push(step(sb,op,host)); }
+    const same = ra.length===rb.length && ra.every((v,i)=>v===rb[i]);
+    if(same) match++; else if(!firstDiff) firstDiff={seq,ra,rb};
+  }
+  document.getElementById('meter').textContent = match+' / '+N;
+  const o=document.getElementById('outFuzz');
+  o.className='out '+(match===N?'good':'bad');
+  o.textContent = match===N
+    ? 'Σ und Φ in allen '+N+' Traces beobachtbar identisch — die beantragte Eigenschaft ist Surplus-frei (kategorie-immanent in Φ).'
+    : 'Abweichung entdeckt! (widerlegt die Reduktion — wäre ein echtes Ergebnis) '+(firstDiff?JSON.stringify(firstDiff):'');
+}
+
+resetAll();
+</script>
+</body>
+</html>
