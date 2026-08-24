@@ -1,7 +1,11 @@
+# KARENZ
+
 **Typ:** Forschungsartefakt · keine Anwendung
 **Status:** 6/6 Falsifizierer bestätigt · 0 Invariantenverletzungen in 2000 Läufen · Gegenprobe 200/200 erkannt (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 23.08.2026)
 **Läuft:** `python3 karenz.py demo` — keine Abhängigkeiten, reine Standardbibliothek, Python 3.12
 **Nicht enthalten:** Turing-Vollständigkeit, Nebenläufigkeit, Zeit, Sicherheit/Zugriffskontrolle, Neuheitsanspruch
+
+[![test](https://github.com/nebuni-transzendental-coding/KARENZ/actions/workflows/test.yml/badge.svg)](https://github.com/nebuni-transzendental-coding/KARENZ/actions/workflows/test.yml)
 
 Dieses Repo behauptet nichts über Reife im Sinne von Produktqualität. Die Prämisse ist
 eine bewusste Setzung, gewählt weil sie einen ingenieurmäßig unmotivierten Zug erzwingt.
