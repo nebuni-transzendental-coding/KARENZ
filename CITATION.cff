@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "KARENZ: a substrate in which a value ripens only through work elsewhere"
+message: "If you refer to this work, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Landeck
+    given-names: Jonas
+repository-code: "https://github.com/nebuni-transzendental-coding/KARENZ"
+abstract: >-
+  A research artifact searching for a premise whose enforced consequence does not
+  reduce to a familiar system category. The surviving candidate is a substrate in
+  which a value becomes readable only through computation outside its own
+  dependency cone: effort spent on the value itself raises its reading threshold
+  instead of lowering it, which is antimonotone to proof-of-work and to quota.
+  Comes with a hand proof of the bounding theorem, six falsifiers whose
+  expectations are fixed before measurement, and a randomised check carrying a
+  negative control - a deliberately violated invariant the checker must catch -
+  because a suite that cannot turn red proves nothing. Deliberately narrow: no
+  Turing completeness, no concurrency, no security properties, no novelty claim.
+keywords:
+  - research-artifact
+  - substrate
+  - philosophy
+  - falsification
+  - transcendental-coding
+license: MIT
+version: 0.1
+date-released: "2026-08-24"

@@ -9,9 +9,9 @@ Konstitutive Eigenschaft:
     erhoeht den Preis.
 
 Aufrufe:
-    python karenz.py demo
-    python karenz.py falsifiziere
-    python karenz.py lauf programme/naiv.krz [SCHALTER ...]
+    python3 karenz.py demo
+    python3 karenz.py falsifiziere
+    python3 karenz.py lauf programme/naiv.krz [SCHALTER ...]
 
 Schalter (jeder verletzt absichtlich eine Zusicherung des Host-Vertrags,
 DESIGN.md Paragraph 5 -- sie sind Falsifizierer, kein Komfort):

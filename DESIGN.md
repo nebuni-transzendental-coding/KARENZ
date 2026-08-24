@@ -295,10 +295,10 @@ programme/  naiv.krz  optimiert.krz  mehr_muehe.krz  duplikat.krz
 ```
 
 ```
-python karenz.py demo            # §6, fünf Zeilen, unter einer Minute
-python karenz.py falsifiziere    # §8, sechs Falsifizierer
-python karenz.py beweise         # BEWEIS.md §4, Invarianten + Negativkontrolle
-python karenz.py lauf programme/naiv.krz [--herzschlag[=K]] [--interning]
+python3 karenz.py demo            # §6, fünf Zeilen, unter einer Minute
+python3 karenz.py falsifiziere    # §8, sechs Falsifizierer
+python3 karenz.py beweise         # BEWEIS.md §4, Invarianten + Negativkontrolle
+python3 karenz.py lauf programme/naiv.krz [--herzschlag[=K]] [--interning]
                                          [--karenz=const:K] [--zeige-ist-schritt]
                                          [--zweitprogramm=DATEI]
 ```

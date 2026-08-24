@@ -1,0 +1,18 @@
+# Line endings. process/ENTWICKLUNGSPROMPT.md carried CRLF while everything else
+# was LF. Without this rule a checkout on Windows converts per local core.autocrlf,
+# and the next commit from that machine shows unrelated files as changed. The
+# sister repositories PhiloScript and ANANKE carry the same rule.
+* text=auto eol=lf
+
+*.py  text eol=lf
+*.md  text eol=lf
+*.krz text eol=lf
+
+# GitHub's language bar counts code, not prose - Markdown is excluded from it.
+# Without the rule below the bar would read roughly "Python 63% / HTML 36%",
+# because process/thread-b-vergleich/glm-5.1/index.html is a 10 KB page. That
+# file is the archived artifact of the *rejected* thread, kept as evidence that
+# the choice between the two threads was made in the open. It is documentation
+# of how this repository came about, not part of what it offers, and the bar
+# should say so.
+process/** linguist-documentation=true

@@ -158,7 +158,7 @@ konstitutive Eigenschaft über **Kegel** und nicht über **Nutzen** formuliert i
 
 ## 4. Maschinelle Gegenprobe
 
-`python karenz.py beweise` prüft fünf Invarianten auf Zufallsläufen. Die Zähler
+`python3 karenz.py beweise` prüft fünf Invarianten auf Zufallsläufen. Die Zähler
 werden dabei **unabhängig nachgerechnet** (`_fremdzahl`), nicht aus den
 inkrementellen Werten abgelesen.
 

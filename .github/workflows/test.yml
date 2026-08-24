@@ -1,0 +1,24 @@
+name: test
+
+on: [push, pull_request]
+
+# A public repository hands the automatic GITHUB_TOKEN to workflows triggered by
+# pull requests from strangers. Read-only is all this job needs.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # No install step: the artifact depends on the standard library alone.
+      - name: falsifiers
+        run: python3 karenz.py falsifiziere
+      - name: randomised check with negative control
+        run: python3 karenz.py beweise
+      - name: demo
+        run: python3 karenz.py demo

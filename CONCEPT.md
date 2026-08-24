@@ -10,7 +10,7 @@ gelesenen Wert nichts beiträgt.
 **Was der Ausführende sieht** (ein Aufruf, unter einer Minute, fünf Zeilen Ausgabe):
 
 ```
-$ python karenz.py demo
+$ python3 karenz.py demo
 
 D1  naiv.krz         a:=6  b:=7  p:=a*b  +3 Schritte Ballast   ->  42
 D2  optimiert.krz    dasselbe, Ballast entfernt                ->  unreif  (reife 0 / karenz 3)
