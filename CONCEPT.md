@@ -7,17 +7,19 @@ gelesenen Wert nichts beiträgt.
 
 ## 1. Nordstern und Zweck
 
-**Was der Ausführende sieht** (ein Aufruf, unter einer Minute, fünf Zeilen Ausgabe):
+**Was ein Aufruf zeigt** — die fünf Demo-Zeilen, hier annotiert um das Programm, das sie
+erzeugt. Die Spalte *Ausgabe* zitiert wörtlich; die vollständige Ausgabe im Mitschnitt steht in
+[`DESIGN.md`](DESIGN.md) §6.
 
-```
-$ python3 karenz.py demo
+| | Programm | Ausgabe |
+|---|---|---|
+| **D1** | `naiv.krz` — `a:=6  b:=7  p:=a*b`, dazu 3 Schritte Ballast | `42` |
+| **D2** | `optimiert.krz` — dasselbe, Ballast entfernt | `unreif (reife 0 / karenz 3)` |
+| **D3** | `mehr_muehe.krz` — dasselbe, 100 Schritte zusätzlich *auf `p`* | `unreif (reife 0 / karenz 104)` |
+| **D4** | `duplikat.krz` — dasselbe, Neuberechnung unter neuem Namen | `42`, daneben `q: unreif (reife 0 / karenz 3)` — Leck 6.1 |
+| **D5** | `optimiert.krz --herzschlag` — Programm unverändert | `42` — Bruch 6.4 |
 
-D1  naiv.krz         a:=6  b:=7  p:=a*b  +3 Schritte Ballast   ->  42
-D2  optimiert.krz    dasselbe, Ballast entfernt                ->  unreif  (reife 0 / karenz 3)
-D3  mehr_muehe.krz   dasselbe, +100 Schritte AUF p             ->  unreif  (reife 0 / karenz 104)
-D4  duplikat.krz     dasselbe, +Neuberechnung unter neuen Namen ->  42   [bekanntes Leck]
-D5  optimiert.krz --herzschlag   Programm unverändert          ->  42   [Einbettungsbruch]
-```
+Ein Aufruf, unter einer Minute, fünf Zeilen.
 
 **Welche Eigenschaft dadurch sichtbar wird:**
 

@@ -1,7 +1,7 @@
 # KARENZ
 
 **Typ:** Forschungsartefakt · keine Anwendung
-**Status:** 6/6 Falsifizierer bestätigt · 0 Invariantenverletzungen in 2000 Läufen · Gegenprobe 200/200 erkannt (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 23.08.2026)
+**Status:** 6/6 Falsifizierer bestätigt · 0 Invariantenverletzungen in 2000 Läufen · Gegenprobe 200/200 erkannt (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 05.09.2026)
 **Läuft:** `python3 karenz.py demo` — keine Abhängigkeiten, reine Standardbibliothek, Python 3.12
 **Nicht enthalten:** Turing-Vollständigkeit, Nebenläufigkeit, Zeit, Sicherheit/Zugriffskontrolle, Neuheitsanspruch
 
@@ -11,8 +11,6 @@ Dieses Repo behauptet nichts über Reife im Sinne von Produktqualität. Die Prä
 eine bewusste Setzung, gewählt weil sie einen ingenieurmäßig unmotivierten Zug erzwingt.
 
 ---
-
-# KARENZ
 
 **Ein Substrat, in dem Lesbarkeit ausschließlich mit Arbeit bezahlt wird, die dem
 gelesenen Wert nichts beiträgt.**
@@ -87,12 +85,12 @@ Angriffe, nicht die Bedienung.
 
 ## Reifegrad
 
-Alle Zahlen unten stammen aus Läufen am **23.08.2026** auf Python 3.12.8, nach der
-Umstrukturierung des Repos.
+Alle Zahlen unten stammen aus Läufen am **05.09.2026** auf Python 3.12.8, gegen den
+Stand des Repos, der hier beschrieben ist.
 
 | Befehl | Ergebnis |
 |---|---|
-| `python3 karenz.py demo` | 5 Demo-Zeilen, identisch mit `CONCEPT.md` §1 und `DESIGN.md` §6 |
+| `python3 karenz.py demo` | 5 Demo-Zeilen, zeichengenau identisch mit dem Mitschnitt in `DESIGN.md` §6 |
 | `python3 karenz.py falsifiziere` | **6 von 6** Erwartungen bestätigt (T1–T6) |
 | `python3 karenz.py beweise` | 2000 Zufallsprogramme à 15 Instruktionen, 6860 Lesungen davon 2582 gelungen, **0 Invariantenverletzungen**; Gegenprobe: 200 Läufe unter absichtlich verletzter Invariante, **200 von 200** vom Prüfer entdeckt |
 

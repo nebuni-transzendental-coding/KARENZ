@@ -22,4 +22,9 @@ Der Stand der Reviews ist der von 2026-08-09 und wird **nicht** nachgeführt. De
 Fehlbestand „kein runnable Artefakt", den GLM am Opus-Thread notiert, ist inzwischen
 behoben (`karenz.py`); der Satz bleibt trotzdem so stehen, wie er geschrieben wurde.
 
+Aus demselben Grund stehen in den beiden Reviews Pfade, die es hier nicht gibt:
+`REVIEW_von_opus.md` nennt einen Entwurfsordner `../OPUSab/`, `REVIEW_KARENZ_von_opus.md`
+spricht vom Ordner `OPUS/`. Beides sind Arbeitsverzeichnisse der damaligen Bearbeitung,
+kein Bestandteil dieses Repos. Gemeint ist, was heute im Wurzelverzeichnis liegt.
+
 `glm-5.1/index.html` ist im Browser lauffähig. Es ist archiviert, nicht gewartet.

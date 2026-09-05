@@ -11,6 +11,7 @@ Konstitutive Eigenschaft:
 Aufrufe:
     python3 karenz.py demo
     python3 karenz.py falsifiziere
+    python3 karenz.py beweise
     python3 karenz.py lauf programme/naiv.krz [SCHALTER ...]
 
 Schalter (jeder verletzt absichtlich eine Zusicherung des Host-Vertrags,
