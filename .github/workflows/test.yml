@@ -22,3 +22,11 @@ jobs:
         run: python3 karenz.py beweise
       - name: demo
         run: python3 karenz.py demo
+      - name: run a program the README names
+        run: python3 karenz.py lauf programme/naiv.krz
+      # DESIGN.md Paragraph 6 promises the demo output character for character, and
+      # README.md quotes the same block. Until now nothing held that promise: the
+      # step above called demo and compared the output to nothing. This one does the
+      # comparison, so the promise can fail here instead of quietly rotting.
+      - name: documentation quotes match the run
+        run: python3 pruefe_doku.py
