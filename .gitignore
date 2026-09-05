@@ -24,5 +24,8 @@ desktop.ini
 *.swp
 *.swo
 
+# Claude Code
+.claude/
+
 # Nicht zur Veröffentlichung bestimmt
 private/
