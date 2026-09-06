@@ -239,8 +239,8 @@ sweep `K = 0,1,2,3` runs as T3 in §8.
 D1  naiv.krz                     42
 D2  optimiert.krz                unreif (reife 0 / karenz 3)
 D3  mehr_muehe.krz               unreif (reife 0 / karenz 104)
-D4  duplikat.krz                 42   |   q: unreif (reife 0 / karenz 3)     [Leck 6.1]
-D5  optimiert.krz --herzschlag   42                                          [Bruch 6.4]
+D4  duplikat.krz                 42   |   q: unreif (reife 0 / karenz 3)     [leak 6.1]
+D5  optimiert.krz --herzschlag   42                                          [break 6.4]
 
 D1 vs D2:   removing ballast takes the program's own output away.
 D2 vs D3:   effort spent on the target removes the target.

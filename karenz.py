@@ -236,8 +236,8 @@ def demo():
     print("D1  naiv.krz                     %s" % d1[0])
     print("D2  optimiert.krz                %s" % d2[0])
     print("D3  mehr_muehe.krz               %s" % d3[0])
-    print("D4  duplikat.krz                 %s   |   q: %s     [Leck 6.1]" % (d4[0], d4[1]))
-    print("D5  optimiert.krz --herzschlag   %s%s[Bruch 6.4]"
+    print("D4  duplikat.krz                 %s   |   q: %s     [leak 6.1]" % (d4[0], d4[1]))
+    print("D5  optimiert.krz --herzschlag   %s%s[break 6.4]"
           % (d5[0], " " * max(1, 44 - len(d5[0]))))
     print("")
     print("D1 vs D2:   removing ballast takes the program's own output away.")
