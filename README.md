@@ -16,6 +16,14 @@ would make for expediency.
 **A substrate in which readability is paid for exclusively with work that
 contributes nothing to the value being read.**
 
+Four German words appear below and stay German throughout, because they carry the
+thesis rather than the mechanics: **karenz** (the waiting period after which a
+claim arises — here the reading threshold), **reife** (ripeness — the counter of
+foreign steps), **kegel** (the dependency cone), and **unreif**, which the program
+prints for a value that is not yet readable. A fifth, **ballast**, is the same word
+in English. The three nouns stay German as nouns; in compounds the English gloss is
+used — *cone-disjoint*, *cone-foreign*.
+
 ```
 $ python3 karenz.py demo
 
@@ -45,12 +53,6 @@ The constitutive property in one sentence:
 > A value becomes readable solely through computation steps whose dependency cone
 > is disjoint from its own; work on the value itself never pays, it raises the
 > price.
-
-Three German terms are kept throughout the documents because they carry the
-thesis rather than the mechanics: **karenz** (the waiting period after which a
-claim arises — the reading threshold), **reife** (ripeness — the counter of
-foreign steps) and **kegel** (the dependency cone). They also appear verbatim in
-the program output.
 
 ---
 

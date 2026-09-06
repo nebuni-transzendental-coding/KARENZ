@@ -4,10 +4,12 @@ Executable specification. Rationale, filter results and glossary are in
 `CONCEPT.md`; this document is written so that someone can build the artifact
 from it without having read `CONCEPT.md`.
 
-Three German terms are kept throughout because they carry the thesis rather than
+Four German words are kept throughout because they carry the thesis rather than
 the mechanics: **karenz** (the waiting period after which a claim arises — the
-reading threshold), **reife** (ripeness — the counter of foreign steps) and
-**kegel** (the dependency cone).
+reading threshold), **reife** (ripeness — the counter of foreign steps), **kegel**
+(the dependency cone), and **unreif**, which the program prints for a value that is
+not yet readable. The three nouns stay German as nouns; in compounds the English
+gloss is used — *cone-disjoint*, *cone-foreign*.
 
 ---
 
@@ -51,7 +53,7 @@ step(op, argnames) -> Cell:
     t.karenz = |t.kegel|
     t.reife  = 0
 
-    # Ripening: ONLY here, ONLY for kegel-disjoint cells
+    # Ripening: ONLY here, ONLY for cone-disjoint cells
     for z in world.cells:                        # all already existing
         if t.kegel intersect z.kegel == empty:
             z.reife += 1
@@ -138,7 +140,7 @@ why the host is part of the specification, not an accessory.
 
 The switches `--herzschlag`, `--zweitprogramm`, `--karenz=const:K` and
 `--interning` violate H1–H4 **deliberately** and are the executable falsifiers
-(§8). They are not configuration comfort. They sit in the artifact so that the
+(§8). They are not conveniences. They sit in the artifact so that the
 break can be demonstrated instead of asserted.
 
 ---
@@ -274,7 +276,7 @@ possible and uninteresting. It does not belong in v0.
 | Test | Violates | Expected | Meaning of a deviation |
 |---|---|---|---|
 | `T1 duplikat` | — | `p` → `42`, `q` → `unreif 0/3` | If the break fails to appear, the notion of kegel is narrower than documented. |
-| `T2 interning` | H3 | `naiv.krz` drops from `42` to `unreif 0/3` | If it stays readable, the kegel do not collapse as claimed. |
+| `T2 interning` | H3 | `naiv.krz` drops from `42` to `unreif 0/3` | If it stays readable, the kegel does not collapse as claimed. |
 | `T3 herzschlag` | H2 | `K=0,1,2` → `unreif K/3`; `K=3` → `42` | If the series deviates, my account of the source of ripening is wrong. |
 | `T4 zweitprogramm` | H1 | `optimiert.krz` → `42` | If it stays silent, the single-program assumption does not count as load-bearing. |
 | `T5 karenz=const:1` | H4 | `karenz 104` → `karenz 1` | If the karenz keeps growing, I explain the antimonotonicity wrongly. |
@@ -360,5 +362,5 @@ of these generates the design completely.
 **Also rejected: one reading inside the chosen family.**
 The stronger claim *"a program cannot suffice unto itself; it needs a stranger"*
 is not covered by the premise. Ballast that a program writes for itself is
-kegel-foreign to it and ripens its values. This reading fell before the design,
+cone-foreign to it and ripens its values. This reading fell before the design,
 not afterwards.

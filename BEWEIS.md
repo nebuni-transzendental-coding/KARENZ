@@ -4,10 +4,12 @@ Supplements [DESIGN.md](./DESIGN.md). Closes the gap that `CONCEPT.md` §6 left
 open: so far there was a demo and six falsifiers, but no argument about **all**
 runs.
 
-Three German terms are kept throughout because they carry the thesis rather than
+Four German words are kept throughout because they carry the thesis rather than
 the mechanics: **karenz** (the waiting period after which a claim arises — the
-reading threshold), **reife** (ripeness — the counter of foreign steps) and
-**kegel** (the dependency cone).
+reading threshold), **reife** (ripeness — the counter of foreign steps), **kegel**
+(the dependency cone), and **unreif**, which the program prints for a value that is
+not yet readable. The three nouns stay German as nouns; in compounds the English
+gloss is used — *cone-disjoint*, *cone-foreign*.
 
 > **Preliminary note on naming.** What follows is a **hand proof over a step
 > relation with a single case**, plus a machine cross-check over random runs. It
@@ -147,7 +149,7 @@ steps from Theorem 4 have id `> id(z)` and are therefore distinct from those. �
 a cell `q` with `value(q) = value(z)`.*
 
 *Proof:* repeat the creation of every cell in `kegel(z)` under fresh ids. That
-is exactly `|kegel(z)|` steps; their kegel consist exclusively of new ids, are
+is exactly `|kegel(z)|` steps; their kegel consists exclusively of new ids, is
 therefore disjoint from `kegel(z)` and all of them pay. The last cell created,
 `q`, has the same value as `z`. ∎
 

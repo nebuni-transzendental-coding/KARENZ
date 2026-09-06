@@ -350,7 +350,7 @@ def check_invariants(world):
         # I2 -- karenz(z) = |kegel(z)|
         if z.karenz != len(z.kegel):
             v.append(("I2", z.id, z.karenz, len(z.kegel)))
-        # I3 -- theorem 3: every argument has a strictly smaller kegel
+        # I3 -- theorem 2: every argument has a strictly smaller kegel
         for a in z.args:
             if not (len(world.cells[a].kegel) < len(z.kegel)):
                 v.append(("I3", z.id, a, len(world.cells[a].kegel), len(z.kegel)))

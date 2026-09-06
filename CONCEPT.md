@@ -3,10 +3,12 @@
 A substrate in which readability is paid for exclusively with work that
 contributes nothing to the value being read.
 
-Three German terms are kept throughout because they carry the thesis rather than
+Four German words are kept throughout because they carry the thesis rather than
 the mechanics: **karenz** (the waiting period after which a claim arises — the
-reading threshold), **reife** (ripeness — the counter of foreign steps) and
-**kegel** (the dependency cone). A fourth, **ballast**, is the same word in
+reading threshold), **reife** (ripeness — the counter of foreign steps), **kegel**
+(the dependency cone), and **unreif**, which the program prints for a value that is
+not yet readable. The three nouns stay German as nouns; in compounds the English
+gloss is used — *cone-disjoint*, *cone-foreign*. A fifth, **ballast**, is the same word in
 English and carries a warning: it says nothing about usefulness (see 6.1).
 
 ---
@@ -106,7 +108,7 @@ P: "ripens only through work that does not need it"
  |        -> it can never ripen. Bind the threshold to the cost of
  |           manufacture, and one's own work acts antimonotonically.
  v
-MOVE: a reife counter per value, fed exclusively by kegel-disjoint steps,
+MOVE: a reife counter per value, fed exclusively by cone-disjoint steps,
       with an antimonotone effect of one's own work.
  |
  v
@@ -134,7 +136,7 @@ freedom remain, and all three are choices, not consequences:
 * **Threshold formula.** `karenz = |kegel|`, see (iii) above.
 
 Roughly estimated, four fifths of the mechanism are forced and one fifth is
-chosen. The F1 move — the combination *per value · credited kegel-disjointly ·
+chosen. The F1 move — the combination *per value · credited cone-disjointly ·
 one's own work does not pay* — lies entirely in the forced part; the three
 degrees of freedom concern its calibration, not its identity.
 
@@ -194,7 +196,7 @@ and the program goes silent. Measured: `naiv.krz` prints `42` and, under
 happens to use the same literal `6` as a factor of the result**. A coincidence
 of values in unrelated code decides readability.
 Observation that would refute: the same program stays readable under
-`--interning`. Then the kegel do not collapse as described.
+`--interning`. Then the kegel does not collapse as described.
 
 ### 6.4 Heartbeat (embedding) — *confirmed as T3*
 If the host adds any unattributed source of steps — idle loop, GC thread,
