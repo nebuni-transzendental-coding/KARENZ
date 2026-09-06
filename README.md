@@ -56,7 +56,9 @@ the program output.
 
 ## Why this exists
 
-KARENZ is not a tool and solves no problem. It tests a methodological question:
+KARENZ is not a tool and solves no problem. It is one of three artifacts testing a
+single methodological question — the other two, and where each of them sits, are in
+*Placement* further down:
 
 > Can a philosophical premise **generate** a mechanism that an engineer would
 > never have built out of expediency — or does the name of the premise merely get
