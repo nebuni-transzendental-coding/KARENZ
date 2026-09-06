@@ -1,215 +1,221 @@
-# KARENZ — Der Schrankensatz
+# KARENZ — The bounding theorem
 
-Ergänzt [DESIGN.md](./DESIGN.md). Schließt die Lücke, die `CONCEPT.md` §6 offenließ:
-bisher gab es eine Demo und sechs Falsifizierer, aber kein Argument über **alle**
-Läufe.
+Supplements [DESIGN.md](./DESIGN.md). Closes the gap that `CONCEPT.md` §6 left
+open: so far there was a demo and six falsifiers, but no argument about **all**
+runs.
 
-> **Vorbemerkung zur Bezeichnung.** Was hier steht, ist ein **Handbeweis über eine
-> Schrittrelation mit einem einzigen Fall**, plus eine maschinelle Gegenprobe über
-> Zufallsläufe. Es ist **kein mechanisierter Beweis** — keine Formalisierung in
-> Lean oder TLA⁺, keine Induktion, die eine Maschine geprüft hätte. Die Schrittregel
-> ist klein genug, dass ein Handbeweis trägt; das ist eine Einschätzung, keine
-> Garantie. Die Bezeichnung wird hier vorab festgelegt, damit sie später nicht
-> heruntergestuft werden muss.
+Three German terms are kept throughout because they carry the thesis rather than
+the mechanics: **karenz** (the waiting period after which a claim arises — the
+reading threshold), **reife** (ripeness — the counter of foreign steps) and
+**kegel** (the dependency cone).
+
+> **Preliminary note on naming.** What follows is a **hand proof over a step
+> relation with a single case**, plus a machine cross-check over random runs. It
+> is **not a mechanised proof** — no formalisation in Lean or TLA⁺, no induction
+> that a machine has checked. The step rule is small enough for a hand proof to
+> carry; that is an assessment, not a guarantee. The naming is fixed here in
+> advance so that it does not have to be downgraded later.
 
 ---
 
-## 1. Formaler Rahmen
+## 1. Formal frame
 
-Ein **Lauf** ist eine endliche Folge von Schritten. Der `i`-te Schritt erzeugt genau
-eine Zelle mit `id = i` (0-basiert). Für eine Zelle `t` mit Argumentliste `A(t)`
+A **run** is a finite sequence of steps. The `i`-th step creates exactly one
+cell with `id = i` (0-based). For a cell `t` with argument list `A(t)`
 (`|A(t)| ∈ {0, 2}`):
 
 ```
 kegel(t)  = {id(t)} ∪ ⋃_{a ∈ A(t)} kegel(a)
 karenz(t) = |kegel(t)|
-reife(t)  = 0   bei Erzeugung
+reife(t)  = 0   at creation
 ```
 
-**Regel R** (die einzige Regel, die `reife` ändert): Bei Erzeugung von `t` wird für
-jede bereits existierende Zelle `z`
+**Rule R** (the only rule that changes `reife`): when `t` is created, for every
+already existing cell `z`
 
 ```
-reife(z) += 1     genau dann, wenn   kegel(t) ∩ kegel(z) = ∅
+reife(z) += 1     exactly when   kegel(t) ∩ kegel(z) = ∅
 ```
 
-**Lesetor:** `zeige z` gelingt genau dann, wenn `reife(z) ≥ karenz(z)`.
+**Read gate:** `zeige z` succeeds exactly when `reife(z) ≥ karenz(z)`.
 
 **Lemma 0.** `id(t) ∈ kegel(t) ⊆ {0, …, id(t)}`.
-*Beweis:* Induktion über `id`. Ein Literal hat `kegel = {id}`. Bei `t` aus
-Argumenten `a` gilt `id(a) < id(t)`, nach Induktionsvoraussetzung
-`kegel(a) ⊆ {0,…,id(a)}`, also `kegel(t) ⊆ {0,…,id(t)}`. ∎
+*Proof:* induction over `id`. A literal has `kegel = {id}`. For `t` built from
+arguments `a` we have `id(a) < id(t)`, by the induction hypothesis
+`kegel(a) ⊆ {0,…,id(a)}`, hence `kegel(t) ⊆ {0,…,id(t)}`. ∎
 
 ---
 
-## 2. Erschöpfung über den Instruktionssatz
+## 2. Exhaustion over the instruction set
 
-Der Instruktionssatz (DESIGN.md §4) hat vier Formen; `wiederhole` ist ein Makro und
-führt keine fünfte ein.
+The instruction set (DESIGN.md §4) has four forms; `wiederhole` is a macro and
+introduces no fifth one.
 
-| Form | erzeugt Zelle? | ändert `reife`? |
+| Form | creates a cell? | changes `reife`? |
 |---|---|---|
-| `x := <int>` | ja | nur über R |
-| `x := y ⊕ z` | ja | nur über R |
-| `zeige x` | nein | nein |
-| `stand x` | nein | nein |
+| `x := <int>` | yes | only via R |
+| `x := y ⊕ z` | yes | only via R |
+| `zeige x` | no | no |
+| `stand x` | no | no |
 
-**Beide** zellerzeugenden Formen laufen durch dieselbe Erzeugung und damit durch R.
-`zeige` und `stand` erzeugen keine Zelle und rühren keinen Zähler an.
+**Both** cell-creating forms run through the same creation and therefore through
+R. `zeige` and `stand` create no cell and touch no counter.
 
-> **Es gibt genau eine Genesis für Reife und keine zweite.** Alles Weitere folgt aus
-> R allein.
+> **There is exactly one genesis for reife and no second one.** Everything
+> further follows from R alone.
 
-Das ist die Stelle, an der ANANKEs Erschöpfungsargument sein Gegenstück hat — dort
-„eine Genesis (`SEAL`), eine Propagation (`ADD`)", hier „eine Genesis (R), keine
-Propagation".
+This is the point at which ANANKE's exhaustion argument has its counterpart —
+there "one genesis (`SEAL`), one propagation (`ADD`)", here "one genesis (R), no
+propagation".
 
 ---
 
-## 3. Die Sätze
+## 3. The theorems
 
-### Satz 1 — Kegelarbeit zahlt nicht
+### Theorem 1 — kegel work does not pay
 
-*Für Zellen `z`, `t` mit `kegel(t) ∩ kegel(z) ≠ ∅` lässt der Schritt, der `t` erzeugt,
-`reife(z)` unverändert.*
+*For cells `z`, `t` with `kegel(t) ∩ kegel(z) ≠ ∅`, the step that creates `t`
+leaves `reife(z)` unchanged.*
 
-*Beweis:* unmittelbar aus R. ∎
+*Proof:* immediate from R. ∎
 
-**Korollar 1.1.** Jeder Schritt, der `z` oder einen Vorfahren von `z` als Argument
-benutzt, zahlt nicht: ist `a ∈ A(t)` mit `kegel(a) ∩ kegel(z) ≠ ∅`, so folgt
-`kegel(t) ⊇ kegel(a)` und damit `kegel(t) ∩ kegel(z) ≠ ∅`. Ein Wert kann durch
-Arbeit an sich selbst niemals reifen — auch nicht mittelbar.
+**Corollary 1.1.** Every step that uses `z` or an ancestor of `z` as an argument
+does not pay: if `a ∈ A(t)` with `kegel(a) ∩ kegel(z) ≠ ∅`, then
+`kegel(t) ⊇ kegel(a)` and hence `kegel(t) ∩ kegel(z) ≠ ∅`. A value can never
+ripen through work on itself — not even indirectly.
 
-### Satz 2 — Antimonotonie
+### Theorem 2 — antimonotonicity
 
-*Ist `a ∈ A(t)`, so gilt `karenz(t) ≥ karenz(a) + 1`, und `reife(t) = 0` bei
-Erzeugung.*
+*If `a ∈ A(t)`, then `karenz(t) ≥ karenz(a) + 1`, and `reife(t) = 0` at
+creation.*
 
-*Beweis:* `kegel(t) ⊇ kegel(a) ∪ {id(t)}`. Nach Lemma 0 ist
-`max kegel(a) ≤ id(a) < id(t)`, also `id(t) ∉ kegel(a)`. Damit
+*Proof:* `kegel(t) ⊇ kegel(a) ∪ {id(t)}`. By Lemma 0,
+`max kegel(a) ≤ id(a) < id(t)`, hence `id(t) ∉ kegel(a)`. Therefore
 `|kegel(t)| ≥ |kegel(a)| + 1`. ∎
 
-Das ist die Vorzeichenumkehr gegenüber PoW, Quota und Scheduler, als Satz: **Jede
-Fortsetzung eines Wertes ist teurer als er selbst und startet bei null.**
+That is the sign reversal against PoW, quota and scheduler, as a theorem:
+**every continuation of a value is more expensive than the value itself and
+starts at zero.**
 
-### Satz 3 — Kettenwachstum
+### Theorem 3 — chain growth
 
-*Sei `kegel(z) ∩ kegel(p₀) = ∅` und `p_{i+1}` aus `p_i` und `z` gebildet. Dann*
+*Let `kegel(z) ∩ kegel(p₀) = ∅` and let `p_{i+1}` be built from `p_i` and `z`.
+Then*
 
 ```
 karenz(p_k) = karenz(p₀) + |kegel(z)| + k
 ```
 
-*und `reife(p_k) = 0`, solange kein zu `p_k` kegelfremder Schritt erfolgt.*
+*and `reife(p_k) = 0`, as long as no step cone-foreign to `p_k` occurs.*
 
-*Beweis:* `kegel(p₁) = {id₁} ⊍ kegel(p₀) ⊍ kegel(z)` (disjunkt nach Voraussetzung und
-Lemma 0), also `+|kegel(z)|+1`. Für `i ≥ 1` ist `kegel(z) ⊆ kegel(p_i)`, also wächst
-der Kegel je Schritt um genau die neue Id. Alle Kettenschritte liegen im Kegel des
-jeweils folgenden, nach Satz 1 also ohne Kredit. ∎
+*Proof:* `kegel(p₁) = {id₁} ⊍ kegel(p₀) ⊍ kegel(z)` (disjoint by hypothesis and
+Lemma 0), hence `+|kegel(z)|+1`. For `i ≥ 1` we have `kegel(z) ⊆ kegel(p_i)`, so
+the kegel grows per step by exactly the new id. All chain steps lie inside the
+kegel of the respective next one, hence by Theorem 1 without credit. ∎
 
-**Kontrolle an D3:** `karenz(p₀)=3`, `|kegel(z)|=1`, `k=100` → **104**. Die gemessene
-Ausgabe `unreif (reife 0 / karenz 104)` ist damit kein Befund, sondern ein Theorem.
+**Check against D3:** `karenz(p₀)=3`, `|kegel(z)|=1`, `k=100` → **104**. The
+measured output `unreif (reife 0 / karenz 104)` is therefore not a finding but a
+theorem.
 
-### Satz 4 — Der Schrankensatz
+### Theorem 4 — the bounding theorem
 
-*Gelingt `zeige z` an einer Stelle, an der die Welt `n` Zellen enthält, so enthält der
-Lauf mindestens `karenz(z) = |kegel(z)|` Schritte `t` mit `id(z) < id(t) < n` und
-`kegel(t) ∩ kegel(z) = ∅`.*
+*If `zeige z` succeeds at a point where the world contains `n` cells, then the
+run contains at least `karenz(z) = |kegel(z)|` steps `t` with
+`id(z) < id(t) < n` and `kegel(t) ∩ kegel(z) = ∅`.*
 
-*Beweis:* Das Tor verlangt `reife(z) ≥ karenz(z)`. `reife(z)` beginnt bei 0 und wächst
-nach §2 ausschließlich über R, jeweils um 1, und nur bei einem Schritt mit zu `z`
-disjunktem Kegel, der nach `z` erfolgt. Also existieren mindestens `karenz(z)` solche
-Schritte. ∎
+*Proof:* the gate demands `reife(z) ≥ karenz(z)`. `reife(z)` starts at 0 and, by
+§2, grows exclusively via R, by 1 at a time, and only at a step whose kegel is
+disjoint from that of `z` and which occurs after `z`. Hence at least `karenz(z)`
+such steps exist. ∎
 
-### Korollar 4.1 — Kostenschranke
+### Corollary 4.1 — cost bound
 
-*Ein Lauf, in dem `zeige z` gelingt, umfasst zu diesem Zeitpunkt mindestens
-`2·|kegel(z)|` Schritte.*
+*A run in which `zeige z` succeeds comprises, at that point, at least
+`2·|kegel(z)|` steps.*
 
-*Beweis:* Die `|kegel(z)|` Ids in `kegel(z)` gehören zu paarweise verschiedenen
-Zellen, jede von genau einem Schritt erzeugt, alle mit Id `≤ id(z)`. Die
-`karenz(z)` Fremdschritte aus Satz 4 haben Id `> id(z)`, sind von jenen also
-verschieden. ∎
+*Proof:* the `|kegel(z)|` ids in `kegel(z)` belong to pairwise distinct cells,
+each created by exactly one step, all with id `≤ id(z)`. The `karenz(z)` foreign
+steps from Theorem 4 have id `> id(z)` and are therefore distinct from those. ∎
 
-> **In Worten:** Die Beobachtung eines Wertes kostet mindestens so viel Arbeit
-> außerhalb seines Kegels wie seine Herstellung innerhalb. Das ist die formale
-> Fassung der konstitutiven Eigenschaft aus `CONCEPT.md` §2.
+> **In words:** observing a value costs at least as much work outside its kegel
+> as its manufacture cost inside. That is the formal form of the constitutive
+> property from `CONCEPT.md` §2.
 
-### Satz 5 — Die Schranke ist syntaktisch, nicht semantisch
+### Theorem 5 — the bound is syntactic, not semantic
 
-*Zu jeder Zelle `z` gibt es einen Lauf, in dem die `karenz(z)` Fremdschritte eine
-Zelle `q` mit `wert(q) = wert(z)` erzeugen.*
+*For every cell `z` there is a run in which the `karenz(z)` foreign steps create
+a cell `q` with `value(q) = value(z)`.*
 
-*Beweis:* Man wiederhole die Erzeugung jeder Zelle aus `kegel(z)` unter frischen Ids.
-Das sind genau `|kegel(z)|` Schritte; ihre Kegel bestehen ausschließlich aus neuen
-Ids, sind also zu `kegel(z)` disjunkt und zahlen sämtlich. Die letzte erzeugte Zelle
-`q` hat denselben Wert wie `z`. ∎
+*Proof:* repeat the creation of every cell in `kegel(z)` under fresh ids. That
+is exactly `|kegel(z)|` steps; their kegel consist exclusively of new ids, are
+therefore disjoint from `kegel(z)` and all of them pay. The last cell created,
+`q`, has the same value as `z`. ∎
 
-**Korollar 5.1 — Schärfe.** Die untere Schranke aus Satz 4 wird erreicht: `|kegel(z)|`
-Fremdschritte genügen. Unter den Minimierern befindet sich die Neuberechnung von `z`
-— **die Schranke lässt sich also genau dadurch begleichen, dass man `z` ein zweites
-Mal ausrechnet.**
+**Corollary 5.1 — tightness.** The lower bound from Theorem 4 is attained:
+`|kegel(z)|` foreign steps suffice. Among the minimisers is the recomputation of
+`z` — **the bound can therefore be settled precisely by computing `z` a second
+time.**
 
-Damit ist D4/T1 kein Leck, sondern ein scharfer Satz. Und er ist der Grund, warum die
-konstitutive Eigenschaft über **Kegel** und nicht über **Nutzen** formuliert ist:
-„kegelfremd" impliziert nicht „nutzlos".
+With that, D4/T1 is not a leak but a tight theorem. And it is the reason why the
+constitutive property is formulated over **kegel** and not over **usefulness**:
+"cone-foreign" does not imply "useless".
 
 ---
 
-## 4. Maschinelle Gegenprobe
+## 4. Machine cross-check
 
-`python3 karenz.py beweise` prüft fünf Invarianten auf Zufallsläufen. Die Zähler
-werden dabei **unabhängig nachgerechnet** (`_fremdzahl`), nicht aus den
-inkrementellen Werten abgelesen.
+`python3 karenz.py beweise` checks five invariants on random runs. The counters
+are **recomputed independently** in the process (`_foreign_count`), not read off
+from the incremental values.
 
-| Invariante | prüft | Satz |
+| Invariant | checks | Theorem |
 |---|---|---|
-| I1 | `reife(z)` = Zahl der kegelfremden Schritte nach `z` | 1, 2 |
-| I2 | `karenz(z) = \|kegel(z)\|` | Rahmen |
-| I3 | jedes Argument hat echt kleineren Kegel | 2 |
-| I4 | Lesetor = (unabhängig nachgezählte Fremdarbeit ≥ karenz) | 4 |
-| I5 | gelungenes Lesen ⇒ ≥ `2·karenz` Schritte | 4.1 |
+| I1 | `reife(z)` = number of cone-foreign steps after `z` | 1, 2 |
+| I2 | `karenz(z) = \|kegel(z)\|` | frame |
+| I3 | every argument has a strictly smaller kegel | 2 |
+| I4 | read gate = (independently recounted foreign work ≥ karenz) | 4 |
+| I5 | successful read ⇒ ≥ `2·karenz` steps | 4.1 |
 
-Gemessen (Seed `20260809`):
+Measured (seed `20260809`):
 
 ```
-Hauptlauf   : 2000 Zufallsprogramme a 15 Instruktionen
-              6860 Lesungen davon 2582 gelungen
-              Invariantenverletzungen: 0
-Gegenprobe  : 200 Laeufe unter --karenz=const:1 (verletzt I2 absichtlich)
-              vom Pruefer entdeckt: 200
+Main run    : 2000 random programs of 15 instructions
+              6860 readings of which 2582 succeeded
+              invariant violations: 0
+Control run : 200 runs under --karenz=const:1 (violates I2 deliberately)
+              caught by the checker: 200
 ```
 
-**Die Gegenprobe ist der Punkt.** Eine grüne Suite, die gar nicht rot werden kann,
-belegt nichts — das ist die Lehre aus ANANKEs `peer === self`-Bruch, wo 7/7 grün
-waren und der Hauptclaim trotzdem falsch. Deshalb läuft `beweise` zusätzlich 200
-Läufe unter einer absichtlich verletzten Invariante und meldet Fehlschlag, wenn der
-Prüfer sie **nicht** in allen 200 Fällen sieht.
+**The negative control is the point.** A green suite that cannot turn red proves
+nothing — that is the lesson from ANANKE's `peer === self` break, where 7/7 were
+green and the main claim was wrong all the same. That is why `beweise` runs an
+additional 200 runs under a deliberately violated invariant and reports failure
+if the checker does **not** see it in all 200 cases.
 
 ---
 
-## 5. Reichweite — was der Satz nicht leistet
+## 5. Reach — what the theorem does not deliver
 
-**Er gilt für den Instruktionssatz, über alle Läufe.** Das ist mehr als die sechs
-Falsifizierer leisten, die nur einzelne Läufe prüfen.
+**It holds for the instruction set, over all runs.** That is more than the six
+falsifiers deliver, which check individual runs only.
 
-**Er gilt nicht für die Einbettung — und zwar auf eine Weise, die man genau lesen
-muss.** T3 (Herzschlag) und T4 (Zweitprogramm) **widerlegen Satz 4 nicht**. Der Satz
-bleibt wahr: die `karenz(z)` kegelfremden Schritte finden statt. Was sich ändert, ist
-**wer sie bezahlt** — der Host oder ein zweiter Mieter statt des lesenden Programms.
-Satz 4 sagt über die Herkunft der Fremdschritte nichts, und kann es nicht, weil das
-Substrat sie nicht unterscheiden kann.
+**It does not hold for the embedding — and in a way that has to be read
+precisely.** T3 (heartbeat) and T4 (second program) **do not refute Theorem 4**.
+The theorem stays true: the `karenz(z)` cone-foreign steps do take place. What
+changes is **who pays for them** — the host or a second tenant instead of the
+reading program. Theorem 4 says nothing about the origin of the foreign steps,
+and cannot, because the substrate cannot distinguish them.
 
-> Der Satz sichert die **Existenz** der Bezahlung. Er sichert nicht ihre
-> **Zurechnung**. Genau deshalb ist der Host-Vertrag H1–H5 Teil der Spezifikation und
-> nicht Beiwerk.
+> The theorem secures the **existence** of the payment. It does not secure its
+> **attribution**. That is precisely why the host contract H1–H5 is part of the
+> specification and not an accessory.
 
-Weiter nicht geleistet:
+Further not delivered:
 
-- **Keine Mechanisierung.** Siehe Vorbemerkung.
-- **Keine Aussage über v1.** Bedingungen, Schleifen mit datenabhängigem Abbruch oder
-  Rekursion sind nicht abgedeckt; Lemma 0 hängt an der Monotonie der Ids, die eine
-  reichere Sprache brechen könnte.
-- **Keine Aussage über Nebenläufigkeit.** Der Lauf ist eine Folge, keine Halbordnung.
-- **Die Gegenprobe prüft Invarianten, keine Sätze.** Sie kann die Sätze widerlegen,
-  nicht belegen. Sie hat es in 2000 Läufen nicht getan.
+- **No mechanisation.** See the preliminary note.
+- **No statement about v1.** Conditionals, loops with data-dependent
+  termination, or recursion are not covered; Lemma 0 hangs on the monotonicity
+  of the ids, which a richer language could break.
+- **No statement about concurrency.** A run is a sequence, not a partial order.
+- **The cross-check checks invariants, not theorems.** It can refute the
+  theorems, not establish them. It has not done so in 2000 runs.

@@ -1,5 +1,5 @@
-# T4 -- ein zweiter, unabhaengiger Mieter derselben Welt (bricht H1).
-# Kennt das erste Programm nicht, teilt keine Zelle mit ihm -- und reift dessen
-# Werte deshalb gratis.
+# T4 -- a second, independent tenant of the same world (breaks H1).
+# It does not know the first program and shares no cell with it -- and
+# therefore ripens its values for free.
 x := 1
 wiederhole 20: x := x + x

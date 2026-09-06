@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-KARENZ v0 -- Referenzimplementierung zu DESIGN.md.
+KARENZ v0 -- reference implementation of DESIGN.md.
 
-Konstitutive Eigenschaft:
-    Ein Wert wird lesbar allein durch Rechenschritte, deren Abhaengigkeitskegel
-    mit seinem eigenen disjunkt ist; Arbeit an ihm selbst zahlt nie, sondern
-    erhoeht den Preis.
+Constitutive property:
+    A value becomes readable solely through computation steps whose dependency
+    cone is disjoint from its own; work on the value itself never pays, it
+    raises the price.
 
-Aufrufe:
+Three terms stay German because they carry the thesis, not the mechanics:
+    karenz   the waiting period after which a claim arises; the threshold, = |kegel|
+    reife    ripeness; the counter of foreign steps
+    kegel    the dependency cone
+
+Calls:
     python3 karenz.py demo
     python3 karenz.py falsifiziere
     python3 karenz.py beweise
-    python3 karenz.py lauf programme/naiv.krz [SCHALTER ...]
+    python3 karenz.py lauf programme/naiv.krz [SWITCH ...]
 
-Schalter (jeder verletzt absichtlich eine Zusicherung des Host-Vertrags,
-DESIGN.md Paragraph 5 -- sie sind Falsifizierer, kein Komfort):
-    --herzschlag[=K]        H2: K Umgebungsschritte je Instruktion (Default 3)
-    --zweitprogramm=DATEI   H1: zweiter Mieter derselben Welt, 3 Schritte je Instruktion
-    --interning             H3: gleiche Literale teilen eine Zelle
-    --karenz=const:K        H4: feste Karenzschwelle statt |kegel|
-    --zeige-ist-schritt     bricht Paragraph 3: Lesen erzeugt eine frische Zelle
+Switches (each deliberately violates one guarantee of the host contract,
+DESIGN.md paragraph 5 -- they are falsifiers, not conveniences):
+    --herzschlag[=K]        H2: K environment steps per instruction (default 3)
+    --zweitprogramm=FILE    H1: second tenant of the same world, 3 steps per instruction
+    --interning             H3: equal literals share one cell
+    --karenz=const:K        H4: fixed karenz threshold instead of |kegel|
+    --zeige-ist-schritt     breaks paragraph 3: reading creates a fresh cell
 """
 
 import sys
@@ -35,45 +40,45 @@ OPS = {
 
 
 # --------------------------------------------------------------------------
-# Paragraph 1 -- Zustandsmodell
+# Paragraph 1 -- state model
 # --------------------------------------------------------------------------
 
-class Zelle(object):
-    __slots__ = ("id", "wert", "kegel", "karenz", "reife", "args")
+class Cell(object):
+    __slots__ = ("id", "value", "kegel", "karenz", "reife", "args")
 
-    def __init__(self, zid, wert, kegel, karenz, args=()):
-        self.id = zid
-        self.wert = wert
-        self.kegel = kegel          # frozenset[Id]; enthaelt immer die eigene Id
+    def __init__(self, cid, value, kegel, karenz, args=()):
+        self.id = cid
+        self.value = value
+        self.kegel = kegel          # frozenset[Id]; always contains its own id
         self.karenz = karenz
         self.reife = 0
-        self.args = args            # nur fuer die Nachpruefung in beweise()
+        self.args = args            # only for the recount in beweise()
 
 
-class Welt(object):
-    """Geschlossene Welt.
+class World(object):
+    """Closed world.
 
-    Zellen werden nie entfernt (H5). Der Listenindex ist die Id; Ids werden nie
-    wiederverwendet. Eine Neubindung eines Namens verdeckt die alte Zelle,
-    loescht sie aber nicht -- die alte Zelle reift weiter mit.
+    Cells are never removed (H5). The list index is the id; ids are never
+    reused. Rebinding a name hides the old cell but does not delete it -- the
+    old cell keeps ripening along.
     """
 
     def __init__(self, karenz_const=None, interning=False, zeige_ist_schritt=False):
-        self.zellen = []
-        self.umgebung = {}          # (raum, name) -> Id
-        self.schritte = 0
-        self.karenz_const = karenz_const            # gesetzt => H4 gebrochen
-        self.interning = interning                  # True  => H3 gebrochen
-        self.zeige_ist_schritt = zeige_ist_schritt  # True  => Paragraph 3 gebrochen
-        self._interniert = {}
-        self.protokoll = []         # je 'zeige': (zid, reife, karenz, zellen_zur_lesezeit, erfolg)
+        self.cells = []
+        self.env = {}               # (room, name) -> Id
+        self.steps = 0
+        self.karenz_const = karenz_const            # set   => H4 broken
+        self.interning = interning                  # True  => H3 broken
+        self.zeige_ist_schritt = zeige_ist_schritt  # True  => paragraph 3 broken
+        self._interned = {}
+        self.log = []               # per 'zeige': (cid, reife, karenz, cells_at_read, success)
 
-    # ---- Paragraph 2 -- die einzige nichttriviale Regel ------------------
-    def _erzeuge(self, wert, argids):
-        tid = len(self.zellen)
+    # ---- Paragraph 2 -- the only nontrivial rule -------------------------
+    def _create(self, value, argids):
+        tid = len(self.cells)
         kegel = {tid}
         for a in argids:
-            kegel |= self.zellen[a].kegel
+            kegel |= self.cells[a].kegel
         kegel = frozenset(kegel)
 
         if self.karenz_const is None:
@@ -81,152 +86,152 @@ class Welt(object):
         else:
             karenz = self.karenz_const
 
-        t = Zelle(tid, wert, kegel, karenz, tuple(argids))
+        t = Cell(tid, value, kegel, karenz, tuple(argids))
 
-        # Reifung: NUR hier, NUR fuer kegel-disjunkte Zellen.
-        for z in self.zellen:
+        # Ripening: ONLY here, ONLY for cone-disjoint cells.
+        for z in self.cells:
             if not (kegel & z.kegel):
                 z.reife += 1
 
-        self.zellen.append(t)
-        self.schritte += 1
+        self.cells.append(t)
+        self.steps += 1
         return tid
 
-    # ---- Instruktionen, die Schritte sind -------------------------------
-    def literal(self, wert):
-        if self.interning and wert in self._interniert:
-            return self._interniert[wert]      # H3-Bruch: KEIN Schritt
-        tid = self._erzeuge(wert, ())
+    # ---- Instructions that are steps ------------------------------------
+    def literal(self, value):
+        if self.interning and value in self._interned:
+            return self._interned[value]       # H3 break: NO step
+        tid = self._create(value, ())
         if self.interning:
-            self._interniert[wert] = tid
+            self._interned[value] = tid
         return tid
 
     def binop(self, op, xid, yid):
-        wert = OPS[op](self.zellen[xid].wert, self.zellen[yid].wert)
-        return self._erzeuge(wert, (xid, yid))
+        value = OPS[op](self.cells[xid].value, self.cells[yid].value)
+        return self._create(value, (xid, yid))
 
-    def takt(self):
-        """Umgebungsschritt des Hosts. Keiner Nutzerzelle zugerechnet -> H2-Bruch."""
-        return self._erzeuge(0, ())
+    def tick(self):
+        """Environment step of the host. Charged to no user cell -> H2 break."""
+        return self._create(0, ())
 
-    # ---- Paragraph 3 -- Lesen ist kein Schritt --------------------------
-    def zeige(self, raum, name):
+    # ---- Paragraph 3 -- reading is not a step ---------------------------
+    def zeige(self, room, name):
         if self.zeige_ist_schritt:
-            self._erzeuge(0, ())               # Bruch: Lesen bezahlt sich selbst
-        zid = self.umgebung[(raum, name)]
-        z = self.zellen[zid]
-        erfolg = z.reife >= z.karenz
-        self.protokoll.append((zid, z.reife, z.karenz, len(self.zellen), erfolg))
-        if erfolg:
-            return str(z.wert)
+            self._create(0, ())                # break: reading pays for itself
+        cid = self.env[(room, name)]
+        z = self.cells[cid]
+        success = z.reife >= z.karenz
+        self.log.append((cid, z.reife, z.karenz, len(self.cells), success))
+        if success:
+            return str(z.value)
         return "unreif (reife %d / karenz %d)" % (z.reife, z.karenz)
 
-    def stand(self, raum, name):
-        z = self.zellen[self.umgebung[(raum, name)]]
+    def stand(self, room, name):
+        z = self.cells[self.env[(room, name)]]
         return "%s: reife %d / karenz %d / kegel %d" % (
             name, z.reife, z.karenz, len(z.kegel))
 
 
 # --------------------------------------------------------------------------
-# Paragraph 4 -- Instruktionssatz
+# Paragraph 4 -- instruction set
 # --------------------------------------------------------------------------
 
-def parse_eine(zeile, nr):
-    t = zeile.split()
+def parse_one(line, no):
+    t = line.split()
     if len(t) == 2 and t[0] in ("zeige", "stand"):
         return (t[0], t[1])
     if len(t) == 3 and t[1] == ":=":
         return ("lit", t[0], int(t[2]))
     if len(t) == 5 and t[1] == ":=" and t[3] in OPS:
         return ("bin", t[0], t[2], t[3], t[4])
-    raise SyntaxError("Zeile %d: %r" % (nr, zeile))
+    raise SyntaxError("line %d: %r" % (no, line))
 
 
-def parse(quelle):
-    """'wiederhole N: <instr>' ist ein rein syntaktisches Makro."""
+def parse(source):
+    """'wiederhole N: <instr>' is a purely syntactic macro."""
     instrs = []
-    for nr, roh in enumerate(quelle.splitlines(), 1):
-        zeile = roh.split("#", 1)[0].strip()
-        if not zeile:
+    for no, raw in enumerate(source.splitlines(), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
             continue
-        if zeile.startswith("wiederhole "):
-            kopf, rest = zeile.split(":", 1)
-            n = int(kopf.split(None, 1)[1])
-            instrs.extend([parse_eine(rest.strip(), nr)] * n)
+        if line.startswith("wiederhole "):
+            head, rest = line.split(":", 1)
+            n = int(head.split(None, 1)[1])
+            instrs.extend([parse_one(rest.strip(), no)] * n)
         else:
-            instrs.append(parse_eine(zeile, nr))
+            instrs.append(parse_one(line, no))
     return instrs
 
 
-def lade(pfad):
-    with open(pfad, "r", encoding="utf-8") as f:
+def load(path):
+    with open(path, "r", encoding="utf-8") as f:
         return parse(f.read())
 
 
-def fuehre_aus(welt, ins, raum="1"):
-    """Fuehrt eine Instruktion aus; gibt Ausgabetext zurueck oder None."""
-    art = ins[0]
-    if art == "lit":
-        welt.umgebung[(raum, ins[1])] = welt.literal(ins[2])
+def execute(world, ins, room="1"):
+    """Executes one instruction; returns output text or None."""
+    kind = ins[0]
+    if kind == "lit":
+        world.env[(room, ins[1])] = world.literal(ins[2])
         return None
-    if art == "bin":
-        _, ziel, x, op, y = ins
-        xid = welt.umgebung[(raum, x)]
-        yid = welt.umgebung[(raum, y)]
-        welt.umgebung[(raum, ziel)] = welt.binop(op, xid, yid)
+    if kind == "bin":
+        _, target, x, op, y = ins
+        xid = world.env[(room, x)]
+        yid = world.env[(room, y)]
+        world.env[(room, target)] = world.binop(op, xid, yid)
         return None
-    if art == "zeige":
-        return welt.zeige(raum, ins[1])
-    if art == "stand":
-        return welt.stand(raum, ins[1])
+    if kind == "zeige":
+        return world.zeige(room, ins[1])
+    if kind == "stand":
+        return world.stand(room, ins[1])
     raise SyntaxError(repr(ins))
 
 
 # --------------------------------------------------------------------------
-# Paragraph 5 -- Der Referenz-Host
+# Paragraph 5 -- the reference host
 # --------------------------------------------------------------------------
 
-def lauf(welt, instrs, herzschlag=0, fremd=None, rate=3):
-    """H1..H5 gelten, solange herzschlag == 0 und fremd is None."""
-    ausgaben = []
-    fremd_iter = iter(fremd) if fremd is not None else None
+def lauf(world, instrs, herzschlag=0, foreign=None, rate=3):
+    """H1..H5 hold as long as herzschlag == 0 and foreign is None."""
+    outputs = []
+    foreign_iter = iter(foreign) if foreign is not None else None
     for ins in instrs:
         for _ in range(herzschlag):
-            welt.takt()
-        if fremd_iter is not None:
+            world.tick()
+        if foreign_iter is not None:
             for _ in range(rate):
-                nxt = next(fremd_iter, None)
+                nxt = next(foreign_iter, None)
                 if nxt is None:
                     break
-                fuehre_aus(welt, nxt, raum="2")
-        a = fuehre_aus(welt, ins, raum="1")
+                execute(world, nxt, room="2")
+        a = execute(world, ins, room="1")
         if a is not None:
-            ausgaben.append(a)
-    return ausgaben
+            outputs.append(a)
+    return outputs
 
 
-def starte(pfad, herzschlag=0, zweit=None, interning=False,
-           karenz_const=None, zeige_ist_schritt=False):
-    welt = Welt(karenz_const=karenz_const, interning=interning,
-                zeige_ist_schritt=zeige_ist_schritt)
-    fremd = lade(zweit) if zweit else None
-    return lauf(welt, lade(pfad), herzschlag=herzschlag, fremd=fremd), welt
+def start(path, herzschlag=0, zweit=None, interning=False,
+          karenz_const=None, zeige_ist_schritt=False):
+    world = World(karenz_const=karenz_const, interning=interning,
+                  zeige_ist_schritt=zeige_ist_schritt)
+    foreign = load(zweit) if zweit else None
+    return lauf(world, load(path), herzschlag=herzschlag, foreign=foreign), world
 
 
 # --------------------------------------------------------------------------
-# Paragraph 6 -- Demo
+# Paragraph 6 -- demo
 # --------------------------------------------------------------------------
 
-HIER = os.path.dirname(os.path.abspath(__file__))
-P = lambda name: os.path.join(HIER, "programme", name)
+HERE = os.path.dirname(os.path.abspath(__file__))
+P = lambda name: os.path.join(HERE, "programme", name)
 
 
 def demo():
-    d1 = starte(P("naiv.krz"))[0]
-    d2 = starte(P("optimiert.krz"))[0]
-    d3 = starte(P("mehr_muehe.krz"))[0]
-    d4 = starte(P("duplikat.krz"))[0]
-    d5 = starte(P("optimiert.krz"), herzschlag=3)[0]
+    d1 = start(P("naiv.krz"))[0]
+    d2 = start(P("optimiert.krz"))[0]
+    d3 = start(P("mehr_muehe.krz"))[0]
+    d4 = start(P("duplikat.krz"))[0]
+    d5 = start(P("optimiert.krz"), herzschlag=3)[0]
 
     print("D1  naiv.krz                     %s" % d1[0])
     print("D2  optimiert.krz                %s" % d2[0])
@@ -235,194 +240,194 @@ def demo():
     print("D5  optimiert.krz --herzschlag   %s%s[Bruch 6.4]"
           % (d5[0], " " * max(1, 44 - len(d5[0]))))
     print("")
-    print("D1 gegen D2:  Ballast entfernen nimmt dem Programm die Ausgabe.")
-    print("D2 gegen D3:  Muehe am Ziel entfernt das Ziel.")
-    print("D4 und D5:    die zwei Stellen, an denen die Claim nicht traegt.")
+    print("D1 vs D2:   removing ballast takes the program's own output away.")
+    print("D2 vs D3:   effort spent on the target removes the target.")
+    print("D4 and D5:  the two places where the claim does not hold.")
 
 
 # --------------------------------------------------------------------------
-# Paragraph 8 -- Falsifikations-Suite
+# Paragraph 8 -- falsification suite
 # --------------------------------------------------------------------------
 
-def _pruefe(nr, name, bricht, erwartet, beobachtet, deutung):
-    ok = (erwartet == beobachtet)
-    print("%s %-18s verletzt %-14s %s" % (nr, name, bricht, "OK" if ok else "ABWEICHUNG"))
-    print("      erwartet   : %s" % erwartet)
-    print("      beobachtet : %s" % beobachtet)
-    print("      %s" % deutung)
+def _check(no, name, breaks, expected, observed, reading):
+    ok = (expected == observed)
+    print("%s %-18s violates %-14s %s" % (no, name, breaks, "OK" if ok else "DEVIATION"))
+    print("      expected : %s" % expected)
+    print("      observed : %s" % observed)
+    print("      %s" % reading)
     print("")
     return ok
 
 
 def falsifiziere():
-    alle = []
+    results = []
 
-    # T1 -- Duplikat. Erwarteter Bruch der starken Lesart, mitgeliefert.
-    d4 = starte(P("duplikat.krz"))[0]
-    alle.append(_pruefe(
+    # T1 -- duplicate. Expected break of the strong reading, shipped along.
+    d4 = start(P("duplikat.krz"))[0]
+    results.append(_check(
         "T1", "duplikat", "--",
         ["42", "unreif (reife 0 / karenz 3)"], d4,
-        "p ist lesbar, bezahlt mit einer Neuberechnung DESSELBEN Ergebnisses. "
-        "'kegelfremd' ist nicht 'nutzlos'. Von zwei identischen Werten ist genau einer lesbar."))
+        "p is readable, paid for by a recomputation of THE SAME result. "
+        "'cone-foreign' is not 'useless'. Of two identical values exactly one is readable."))
 
-    # T2 -- Interning. naiv.krz nutzt fuer den Ballast dasselbe Literal 6 wie a.
-    ohne = starte(P("naiv.krz"))[0][0]
-    mit = starte(P("naiv.krz"), interning=True)[0][0]
-    alle.append(_pruefe(
+    # T2 -- interning. naiv.krz uses the same literal 6 for its ballast as a does.
+    without = start(P("naiv.krz"))[0][0]
+    interned = start(P("naiv.krz"), interning=True)[0][0]
+    results.append(_check(
         "T2", "interning", "H3",
-        ["42", "unreif (reife 0 / karenz 3)"], [ohne, mit],
-        "Literal-Deduplizierung laesst den Ballast in den Kegel von p fallen. "
-        "Eine Wert-Koinzidenz in unbeteiligtem Code macht das Programm stumm."))
+        ["42", "unreif (reife 0 / karenz 3)"], [without, interned],
+        "Literal deduplication drops the ballast into the kegel of p. "
+        "A value coincidence in unrelated code makes the program go silent."))
 
-    # T3 -- Herzschlag. reife(p) == K exakt; Karenz von p ist 3.
-    sweep = [starte(P("optimiert.krz"), herzschlag=k)[0][0] for k in range(4)]
-    alle.append(_pruefe(
+    # T3 -- heartbeat. reife(p) == K exactly; karenz of p is 3.
+    sweep = [start(P("optimiert.krz"), herzschlag=k)[0][0] for k in range(4)]
+    results.append(_check(
         "T3", "herzschlag", "H2",
         ["unreif (reife 0 / karenz 3)", "unreif (reife 1 / karenz 3)",
          "unreif (reife 2 / karenz 3)", "42"], sweep,
-        "K=0..3 Umgebungsschritte je Instruktion. Ab K >= karenz(p) ist die These "
-        "unsichtbar, ohne dass eine Substratregel verletzt oder ein Zeichen im Programm "
-        "geaendert wurde."))
+        "K=0..3 environment steps per instruction. From K >= karenz(p) on, the thesis "
+        "is invisible without a substrate rule being violated or a single character in "
+        "the program being changed."))
 
-    # T4 -- Zweiter Mieter. Dieselbe Wirkung wie T3, nur mit echter Nutzerarbeit.
-    z = starte(P("optimiert.krz"), zweit=P("zweit.krz"))[0][0]
-    alle.append(_pruefe(
+    # T4 -- second tenant. Same effect as T3, only with genuine user work.
+    second = start(P("optimiert.krz"), zweit=P("zweit.krz"))[0][0]
+    results.append(_check(
         "T4", "zweitprogramm", "H1",
-        "42", z,
-        "Das Substrat unterscheidet Umgebungsschritte nicht von den Schritten eines "
-        "zweiten Mieters. Die Antagonie Effizienz/Lesbarkeit gilt nur in einer "
-        "geschlossenen Ein-Programm-Welt."))
+        "42", second,
+        "The substrate does not distinguish environment steps from the steps of a "
+        "second tenant. The antagonism between efficiency and readability holds only "
+        "in a closed single-program world."))
 
-    # T5 -- Feste Karenz. Die Antimonotonie verschwindet.
-    frei = starte(P("mehr_muehe.krz"))[0][0]
-    fest = starte(P("mehr_muehe.krz"), karenz_const=1)[0][0]
-    alle.append(_pruefe(
+    # T5 -- fixed karenz. The antimonotonicity disappears.
+    free = start(P("mehr_muehe.krz"))[0][0]
+    fixed = start(P("mehr_muehe.krz"), karenz_const=1)[0][0]
+    results.append(_check(
         "T5", "karenz=const:1", "H4",
-        ["unreif (reife 0 / karenz 104)", "unreif (reife 0 / karenz 1)"], [frei, fest],
-        "Ohne die Bindung karenz = |kegel| waechst der Preis nicht mehr mit der eigenen "
-        "Muehe. Die Vorzeichenumkehr gegenueber Proof-of-Work ist dann weg."))
+        ["unreif (reife 0 / karenz 104)", "unreif (reife 0 / karenz 1)"], [free, fixed],
+        "Without the binding karenz = |kegel| the price no longer grows with one's own "
+        "effort. The sign reversal against proof-of-work is then gone."))
 
-    # T6 -- Lesen als Schritt.
-    normal = starte(P("lesen_lesen.krz"))[0]
-    bruch = starte(P("lesen_lesen.krz"), zeige_ist_schritt=True)[0]
-    alle.append(_pruefe(
+    # T6 -- reading as a step.
+    normal = start(P("lesen_lesen.krz"))[0]
+    broken = start(P("lesen_lesen.krz"), zeige_ist_schritt=True)[0]
+    results.append(_check(
         "T6", "zeige-ist-schritt", "Par. 3",
         [["unreif (reife 0 / karenz 3)"] * 3,
          ["unreif (reife 1 / karenz 3)", "unreif (reife 2 / karenz 3)", "42"]],
-        [normal, bruch],
-        "Waere Lesen ein Schritt, koennte ein Programm sich durch blosses Wiederholen "
-        "des Lesens selbst reif lesen. Deshalb ist 'zeige' kein Schritt."))
+        [normal, broken],
+        "If reading were a step, a program could read itself ripe by merely repeating "
+        "the read. That is why 'zeige' is not a step."))
 
-    print("%d von %d Erwartungen bestaetigt." % (sum(alle), len(alle)))
-    print("T1 schraenkt die Claim ein, T2..T6 zeigen, woran sie haengt.")
-    return all(alle)
+    print("%d of %d expectations confirmed." % (sum(results), len(results)))
+    print("T1 narrows the claim, T2..T6 show what it hangs on.")
+    return all(results)
 
 
 # --------------------------------------------------------------------------
-# BEWEIS.md -- maschinelle Gegenprobe zum Schrankensatz
+# BEWEIS.md -- machine cross-check of the bounding theorem
 # --------------------------------------------------------------------------
 
-def _fremdzahl(welt, zid, bis):
-    """Unabhaengige Nachzaehlung: Schritte nach z (exklusiv bis 'bis'), die zu z
-    kegelfremd sind. Benutzt die inkrementellen Zaehler NICHT."""
-    kz = welt.zellen[zid].kegel
+def _foreign_count(world, cid, upto):
+    """Independent recount: steps after z (exclusive up to 'upto') that are
+    cone-foreign to z. Does NOT use the incremental counters."""
+    kz = world.cells[cid].kegel
     n = 0
-    for t in welt.zellen[zid + 1:bis]:
+    for t in world.cells[cid + 1:upto]:
         if not (t.kegel & kz):
             n += 1
     return n
 
 
-def pruefe_invarianten(welt):
-    """Gibt die Liste der verletzten Invarianten zurueck (leer = alles haelt)."""
+def check_invariants(world):
+    """Returns the list of violated invariants (empty = everything holds)."""
     v = []
-    n = len(welt.zellen)
+    n = len(world.cells)
 
-    for z in welt.zellen:
-        # I1 -- Satz 1+2: reife(z) zaehlt genau die kegelfremden Schritte nach z.
-        if z.reife != _fremdzahl(welt, z.id, n):
-            v.append(("I1", z.id, z.reife, _fremdzahl(welt, z.id, n)))
+    for z in world.cells:
+        # I1 -- theorems 1+2: reife(z) counts exactly the cone-foreign steps after z.
+        if z.reife != _foreign_count(world, z.id, n):
+            v.append(("I1", z.id, z.reife, _foreign_count(world, z.id, n)))
         # I2 -- karenz(z) = |kegel(z)|
         if z.karenz != len(z.kegel):
             v.append(("I2", z.id, z.karenz, len(z.kegel)))
-        # I3 -- Satz 3: jedes Argument hat echt kleineren Kegel
+        # I3 -- theorem 3: every argument has a strictly smaller kegel
         for a in z.args:
-            if not (len(welt.zellen[a].kegel) < len(z.kegel)):
-                v.append(("I3", z.id, a, len(welt.zellen[a].kegel), len(z.kegel)))
+            if not (len(world.cells[a].kegel) < len(z.kegel)):
+                v.append(("I3", z.id, a, len(world.cells[a].kegel), len(z.kegel)))
 
-    for (zid, reife, karenz, n_bei_lesung, erfolg) in welt.protokoll:
-        fremd = _fremdzahl(welt, zid, n_bei_lesung)
-        # I4 -- Satz 4: das Lesetor haengt an der unabhaengig nachgezaehlten Fremdarbeit
-        if erfolg != (fremd >= karenz):
-            v.append(("I4", zid, erfolg, fremd, karenz))
-        # I5 -- Korollar: ein gelungenes Lesen setzt >= 2*karenz Schritte voraus
-        if erfolg and n_bei_lesung < 2 * karenz:
-            v.append(("I5", zid, n_bei_lesung, 2 * karenz))
+    for (cid, reife, karenz, n_at_read, success) in world.log:
+        foreign = _foreign_count(world, cid, n_at_read)
+        # I4 -- theorem 4: the read gate hangs on the independently recounted foreign work
+        if success != (foreign >= karenz):
+            v.append(("I4", cid, success, foreign, karenz))
+        # I5 -- corollary: a successful read presupposes >= 2*karenz steps
+        if success and n_at_read < 2 * karenz:
+            v.append(("I5", cid, n_at_read, 2 * karenz))
     return v
 
 
-def _zufallsprogramm(rng, laenge):
-    namen = []
+def _random_program(rng, length):
+    names = []
     instrs = []
-    for _ in range(laenge):
+    for _ in range(length):
         w = rng.random()
-        if not namen or w < 0.30:
-            ziel = "v%d" % len(namen)
-            instrs.append(("lit", ziel, rng.randint(0, 9)))
-            namen.append(ziel)
+        if not names or w < 0.30:
+            target = "v%d" % len(names)
+            instrs.append(("lit", target, rng.randint(0, 9)))
+            names.append(target)
         elif w < 0.75:
-            x = rng.choice(namen)
-            y = rng.choice(namen)
-            if rng.random() < 0.25:            # Neubindung -- die D3-Form
-                ziel = rng.choice(namen)
+            x = rng.choice(names)
+            y = rng.choice(names)
+            if rng.random() < 0.25:            # rebinding -- the D3 shape
+                target = rng.choice(names)
             else:
-                ziel = "v%d" % len(namen)
-                namen.append(ziel)
-            instrs.append(("bin", ziel, x, rng.choice(sorted(OPS)), y))
+                target = "v%d" % len(names)
+                names.append(target)
+            instrs.append(("bin", target, x, rng.choice(sorted(OPS)), y))
         else:
-            instrs.append(("zeige", rng.choice(namen)))
+            instrs.append(("zeige", rng.choice(names)))
     return instrs
 
 
-def beweise(laeufe=2000, laenge=15, seed=20260809):
+def beweise(runs=2000, length=15, seed=20260809):
     rng = random.Random(seed)
 
-    verletzt = 0
-    lesungen = 0
-    gelungen = 0
-    for _ in range(laeufe):
-        welt = Welt()
-        lauf(welt, _zufallsprogramm(rng, laenge))
-        lesungen += len(welt.protokoll)
-        gelungen += sum(1 for p in welt.protokoll if p[4])
-        if pruefe_invarianten(welt):
-            verletzt += 1
+    violated = 0
+    readings = 0
+    succeeded = 0
+    for _ in range(runs):
+        world = World()
+        lauf(world, _random_program(rng, length))
+        readings += len(world.log)
+        succeeded += sum(1 for p in world.log if p[4])
+        if check_invariants(world):
+            violated += 1
 
-    print("Hauptlauf   : %d Zufallsprogramme a %d Instruktionen" % (laeufe, laenge))
-    print("              %d Lesungen davon %d gelungen" % (lesungen, gelungen))
-    print("              Invariantenverletzungen: %d" % verletzt)
+    print("Main run    : %d random programs of %d instructions" % (runs, length))
+    print("              %d readings of which %d succeeded" % (readings, succeeded))
+    print("              invariant violations: %d" % violated)
 
-    # Negativkontrolle: eine Suite, die nie fehlschlaegt, belegt nichts.
-    # --karenz=const:1 verletzt I2 per Konstruktion -- der Pruefer MUSS das sehen.
+    # Negative control: a suite that can never fail proves nothing.
+    # --karenz=const:1 violates I2 by construction -- the checker MUST see it.
     rng2 = random.Random(seed + 1)
-    entdeckt = 0
-    kontrollen = 200
-    for _ in range(kontrollen):
-        welt = Welt(karenz_const=1)
-        lauf(welt, _zufallsprogramm(rng2, laenge))
-        if any(x[0] == "I2" for x in pruefe_invarianten(welt)):
-            entdeckt += 1
+    caught = 0
+    controls = 200
+    for _ in range(controls):
+        world = World(karenz_const=1)
+        lauf(world, _random_program(rng2, length))
+        if any(x[0] == "I2" for x in check_invariants(world)):
+            caught += 1
 
-    print("Gegenprobe  : %d Laeufe unter --karenz=const:1 (verletzt I2 absichtlich)" % kontrollen)
-    print("              vom Pruefer entdeckt: %d" % entdeckt)
+    print("Control run : %d runs under --karenz=const:1 (violates I2 deliberately)" % controls)
+    print("              caught by the checker: %d" % caught)
 
-    ok = (verletzt == 0 and entdeckt == kontrollen)
+    ok = (violated == 0 and caught == controls)
     print("")
     if ok:
-        print("Invarianten I1-I5 halten; der Pruefer schlaegt bei absichtlichem Bruch an.")
-        print("Das ist eine Gegenprobe zum Schrankensatz in BEWEIS.md, kein Beweis.")
+        print("Invariants I1-I5 hold; the checker fires on a deliberate break.")
+        print("That is a cross-check of the bounding theorem in BEWEIS.md, not a proof.")
     else:
-        print("FEHLSCHLAG -- siehe BEWEIS.md, Reichweite.")
+        print("FAILURE -- see BEWEIS.md, Reach.")
     return ok
 
 
@@ -434,20 +439,20 @@ def main(argv):
     if len(argv) < 2:
         print(__doc__.strip())
         return 0
-    befehl = argv[1]
+    command = argv[1]
 
-    if befehl == "demo":
+    if command == "demo":
         demo()
         return 0
-    if befehl == "falsifiziere":
+    if command == "falsifiziere":
         return 0 if falsifiziere() else 1
-    if befehl == "beweise":
+    if command == "beweise":
         return 0 if beweise() else 1
-    if befehl == "lauf":
+    if command == "lauf":
         if len(argv) < 3:
-            print("lauf braucht eine Programmdatei")
+            print("lauf needs a program file")
             return 2
-        pfad = argv[2]
+        path = argv[2]
         opt = dict(herzschlag=0, zweit=None, interning=False,
                    karenz_const=None, zeige_ist_schritt=False)
         for a in argv[3:]:
@@ -464,15 +469,15 @@ def main(argv):
             elif a == "--zeige-ist-schritt":
                 opt["zeige_ist_schritt"] = True
             else:
-                print("unbekannter Schalter: %s" % a)
+                print("unknown switch: %s" % a)
                 return 2
-        ausgaben, welt = starte(pfad, **opt)
-        for a in ausgaben:
+        outputs, world = start(path, **opt)
+        for a in outputs:
             print(a)
-        print("-- %d Schritte, %d Zellen" % (welt.schritte, len(welt.zellen)))
+        print("-- %d steps, %d cells" % (world.steps, len(world.cells)))
         return 0
 
-    print("unbekannter Befehl: %s" % befehl)
+    print("unknown command: %s" % command)
     return 2
 
 

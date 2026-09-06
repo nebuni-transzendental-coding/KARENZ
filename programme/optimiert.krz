@@ -1,5 +1,5 @@
-# D2 -- dieselbe Rechnung, toter Code entfernt.
-# m, n, o werden nirgends verwendet. Genau das entfernt jeder Optimierer.
+# D2 -- the same computation, dead code removed.
+# m, n, o are used nowhere. That is exactly what every optimiser removes.
 a := 6
 b := 7
 p := a * b

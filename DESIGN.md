@@ -1,168 +1,174 @@
 # KARENZ — Design
 
-Ausführbare Spezifikation. Begründung, Filterergebnisse und Glossar stehen in
-`CONCEPT.md`; dieses Dokument ist so geschrieben, dass jemand daraus das Artefakt
-bauen kann, ohne `CONCEPT.md` gelesen zu haben.
+Executable specification. Rationale, filter results and glossary are in
+`CONCEPT.md`; this document is written so that someone can build the artifact
+from it without having read `CONCEPT.md`.
+
+Three German terms are kept throughout because they carry the thesis rather than
+the mechanics: **karenz** (the waiting period after which a claim arises — the
+reading threshold), **reife** (ripeness — the counter of foreign steps) and
+**kegel** (the dependency cone).
 
 ---
 
-## 1. Zustandsmodell
+## 1. State model
 
 ```
-Id     = Nat                      # global fortlaufend, nie wiederverwendet
-Wert   = Int
+Id     = Nat                      # globally sequential, never reused
+Value  = Int
 
-Zelle  = {
+Cell   = {
     id     : Id
-    wert   : Wert
-    kegel  : Menge[Id]            # {id} vereinigt mit den Kegeln aller Argumente
-    karenz : Nat                  # = |kegel|, bei Erzeugung fixiert
-    reife  : Nat                  # startet 0
+    value  : Value
+    kegel  : Set[Id]              # {id} union the kegel of every argument
+    karenz : Nat                  # = |kegel|, fixed at creation
+    reife  : Nat                  # starts at 0
 }
 
-Welt   = {
-    zellen  : Liste[Zelle]        # alle je erzeugten, in Erzeugungsreihenfolge
-    umgebung: Map[Name, Id]       # Namensbindung; Zellen selbst sind unveraenderlich
-    schritte: Nat
+World  = {
+    cells : List[Cell]            # all ever created, in order of creation
+    env   : Map[Name, Id]         # name binding; cells themselves are immutable
+    steps : Nat
 }
 ```
 
-Zellen werden **nie** entfernt. Eine Neubindung von `p` verdeckt die alte Zelle,
-löscht sie aber nicht — die alte Zelle reift weiter mit. Das ist teuer und
-absichtlich nicht optimiert (siehe §7).
+Cells are **never** removed. Rebinding `p` hides the old cell but does not
+delete it — the old cell keeps ripening along. That is expensive and
+deliberately not optimised (see §7).
 
 ---
 
-## 2. Schrittregel — die einzige nichttriviale Regel
+## 2. Step rule — the only nontrivial rule
 
-Ein **Schritt** ist genau eine Zellerzeugung.
+A **step** is exactly one cell creation.
 
 ```
-schritt(op, argnamen) -> Zelle:
-    args   = [zelle(umgebung[n]) fuer n in argnamen]
-    t.id   = frisch()
-    t.wert = anwenden(op, [a.wert fuer a in args])
-    t.kegel  = {t.id} vereinigt mit (vereinigung der a.kegel)
+step(op, argnames) -> Cell:
+    args    = [cell(env[n]) for n in argnames]
+    t.id    = fresh()
+    t.value = apply(op, [a.value for a in args])
+    t.kegel  = {t.id} union (union of all a.kegel)
     t.karenz = |t.kegel|
     t.reife  = 0
 
-    # Reifung: NUR hier, NUR fuer kegel-disjunkte Zellen
-    fuer z in welt.zellen:                       # alle bereits existierenden
-        wenn t.kegel geschnitten z.kegel == {}:
+    # Ripening: ONLY here, ONLY for kegel-disjoint cells
+    for z in world.cells:                        # all already existing
+        if t.kegel intersect z.kegel == empty:
             z.reife += 1
 
-    welt.zellen.anhaengen(t)
-    welt.schritte += 1
-    gib t zurueck
+    world.cells.append(t)
+    world.steps += 1
+    return t
 ```
 
-Konsequenzen, die aus dieser Regel und sonst nichts folgen:
+Consequences that follow from this rule and nothing else:
 
-* Eine frisch erzeugte Zelle hat `reife = 0`. Sie kann nie durch ihre eigene
-  Erzeugung reifen.
-* Jede Zelle im Kegel von `t` — also jeder Vorfahre und jeder Nachfahre, der `t`
-  benutzt — geht bei diesem Schritt leer aus.
-* Ein Literal hat `kegel = {id}`, also `karenz = 1`: selbst `a := 6` braucht einen
-  Fremdschritt, bevor `zeige a` etwas ausgibt.
-* Aufwand pro Schritt: O(|zellen| · |kegel|). Wird nicht wegoptimiert (§7).
+* A freshly created cell has `reife = 0`. It can never ripen through its own
+  creation.
+* Every cell in the kegel of `t` — that is, every ancestor and every descendant
+  that uses `t` — comes away empty-handed at this step.
+* A literal has `kegel = {id}`, hence `karenz = 1`: even `a := 6` needs one
+  foreign step before `zeige a` prints anything.
+* Cost per step: O(|cells| · |kegel|). Not optimised away (§7).
 
 ---
 
-## 3. Lesen
+## 3. Reading
 
 ```
 zeige(name):
-    z = zelle(umgebung[name])
-    wenn z.reife >= z.karenz:  drucke z.wert
-    sonst:                     drucke "unreif (reife {z.reife} / karenz {z.karenz})"
+    z = cell(env[name])
+    if z.reife >= z.karenz:  print z.value
+    else:                    print "unreif (reife {z.reife} / karenz {z.karenz})"
 
 stand(name):
-    z = zelle(umgebung[name])
-    drucke "{name}: reife {z.reife} / karenz {z.karenz} / kegel {|z.kegel|}"
+    z = cell(env[name])
+    print "{name}: reife {z.reife} / karenz {z.karenz} / kegel {|z.kegel|}"
 ```
 
-**`zeige` und `stand` sind keine Schritte.** Sie erzeugen keine Zelle, erhöhen
-`welt.schritte` nicht und reifen nichts. Andernfalls könnte Lesen sich selbst
-bezahlen und die konstitutive Eigenschaft wäre wirkungslos.
+**`zeige` and `stand` are not steps.** They create no cell, do not increase
+`world.steps` and ripen nothing. Otherwise reading could pay for itself and the
+constitutive property would have no effect.
 
-`zeige` **blockiert nicht** und wirft nicht — es druckt den Unreif-Bericht und
-fährt fort. Ein Fehler wäre eine Aussage über Korrektheit; Unreife ist keine.
+`zeige` **does not block** and does not raise — it prints the unripe report and
+carries on. An error would be a statement about correctness; unripeness is not
+one.
 
-`stand` gibt nur Zähler und Kegelgröße aus, nie den Wert. Diese drei Zahlen hängen
-ausschließlich von der Programmstruktur ab, nicht vom Wertinhalt (siehe
-`CONCEPT.md` §7.6 zur Kanal-Einschränkung).
+`stand` prints only counters and the kegel size, never the value. These three
+numbers depend exclusively on the structure of the program, not on the content
+of the value (see `CONCEPT.md` §7.6 on the channel caveat).
 
 ---
 
-## 4. Instruktionssatz (v0, vollständig)
+## 4. Instruction set (v0, complete)
 
 ```
-<name> := <int>                  # Literal, ein Schritt
-<name> := <name> <op> <name>     # op in { + , - , * }, ein Schritt
-zeige <name>                     # kein Schritt
-stand <name>                     # kein Schritt
-wiederhole <int>: <instr>        # rein syntaktisch: n Kopien von <instr>
-# ... bis Zeilenende                 Kommentar
+<name> := <int>                  # literal, one step
+<name> := <name> <op> <name>     # op in { + , - , * }, one step
+zeige <name>                     # not a step
+stand <name>                     # not a step
+wiederhole <int>: <instr>        # purely syntactic: n copies of <instr>
+# ... to end of line                 comment
 ```
 
-Operanden binärer Operationen sind **immer Namen**, nie Inline-Literale. Grund:
-Ein Inline-Literal müsste entweder eine Zelle erzeugen (dann ist die Notation
-irreführend) oder keine (dann gäbe es Werte ohne Kegel, und die Regel aus §2 hätte
-eine Ausnahme). Ausnahmen an dieser Stelle sind genau der Weg, auf dem der Zug
-verwässert.
+Operands of binary operations are **always names**, never inline literals.
+Reason: an inline literal would either have to create a cell (then the notation
+is misleading) or not (then there would be values without a kegel, and the rule
+from §2 would have an exception). Exceptions at this point are exactly the route
+by which the move gets watered down.
 
-`wiederhole` ist ein Makro mit konstanter Zählung. Kein datenabhängiger Abbruch,
-keine Bedingungen, keine Sprünge. v0 ist nicht Turing-vollständig; das ist erklärt
-und beabsichtigt (`CONCEPT.md` §7.5).
+`wiederhole` is a macro with a constant count. No data-dependent termination, no
+conditionals, no jumps. v0 is not Turing-complete; that is declared and intended
+(`CONCEPT.md` §7.5).
 
 ---
 
-## 5. Der Referenz-Host — Vertrag
+## 5. The reference host — contract
 
-Die These wird von der Verdrahtung getragen, nicht nur vom Instruktionssatz.
-Deshalb ist der Host Teil der Spezifikation, nicht Beiwerk.
+The thesis is carried by the wiring, not by the instruction set alone. That is
+why the host is part of the specification, not an accessory.
 
-| # | Zusicherung | Bruch bedeutet |
+| # | Guarantee | A break means |
 |---|---|---|
-| H1 | **Genau ein Nutzerprogramm pro Welt.** | Zwei Programme reifen einander gratis (`CONCEPT.md` §6.5). |
-| H2 | **Keine nicht zugerechnete Schrittquelle.** Kein Idle-Tick, kein GC-Schritt, keine Telemetrie, kein REPL, das den Prompt als Schritt zählt. | Alles reift gratis (§6.4). |
-| H3 | **Kein Literal-Interning, keine Value-Numbering, keine CSE.** Jedes `x := 6` erzeugt eine eigene Id. | Kegel kollabieren; jedes Programm, dessen Ballast ein Literal mit dem Ziel teilt, verstummt (§6.3, T2). |
-| H4 | **`karenz` ist nicht konfigurierbar.** `karenz(z) = |kegel(z)|`, hart. | Antimonotonie verschwindet, KARENZ fällt auf ein Quota zurück (§6.6). |
-| H5 | **Keine Zellsammlung.** | Reifungsbuchhaltung verlöre Zellen; Effekt unbestimmt. |
+| H1 | **Exactly one user program per world.** | Two programs ripen each other for free (`CONCEPT.md` §6.5). |
+| H2 | **No unattributed source of steps.** No idle tick, no GC step, no telemetry, no REPL that counts the prompt as a step. | Everything ripens for free (§6.4). |
+| H3 | **No literal interning, no value numbering, no CSE.** Every `x := 6` creates its own id. | Kegel collapse; every program whose ballast shares a literal with the target goes silent (§6.3, T2). |
+| H4 | **`karenz` is not configurable.** `karenz(z) = \|kegel(z)\|`, hard. | Antimonotonicity disappears, KARENZ falls back to a quota (§6.6). |
+| H5 | **No cell collection.** | The ripening bookkeeping would lose cells; effect undetermined. |
 
-Die Schalter `--herzschlag`, `--zweitprogramm`, `--karenz=const:K` und `--interning`
-verletzen H1–H4 **absichtlich** und sind die ausführbaren Falsifizierer (§8).
-Sie sind kein Konfigurationskomfort. Sie stehen im Artefakt, damit der Bruch
-vorführbar ist statt behauptet.
+The switches `--herzschlag`, `--zweitprogramm`, `--karenz=const:K` and
+`--interning` violate H1–H4 **deliberately** and are the executable falsifiers
+(§8). They are not configuration comfort. They sit in the artifact so that the
+break can be demonstrated instead of asserted.
 
 ---
 
-## 6. Demo — was auf dem Bildschirm passiert
+## 6. Demo — what happens on screen
 
-Ein Aufruf, `karenz demo`, führt fünf Programme aus und druckt eine Zeile je
-Programm. Ziel: unter einer Minute, ohne Erklärung durch einen Anwesenden.
+One call, `karenz demo`, runs five programs and prints one line per program.
+Target: under a minute, without explanation by anyone present.
 
-### D1 `naiv.krz` — die Referenz
+### D1 `naiv.krz` — the reference
 
 ```
 a := 6                  # S1  kegel{a}      karenz 1
 b := 7                  # S2  kegel{b}      -> reife(a)=1
 p := a * b              # S3  kegel{a,b,p}  karenz 3, reife 0
-m := 6                  # S4  disjunkt      -> reife(p)=1
-n := m + m              # S5  disjunkt      -> reife(p)=2
-o := n + n              # S6  disjunkt      -> reife(p)=3
+m := 6                  # S4  disjoint      -> reife(p)=1
+n := m + m              # S5  disjoint      -> reife(p)=2
+o := n + n              # S6  disjoint      -> reife(p)=3
 zeige p                 # 3 >= 3
 ```
-**Ausgabe: `42`.** Drei Ballastschritte sind genau die Karenz von `p`.
-Mit zwei Ballastschritten schweigt dasselbe Programm — eine Zeile Unterschied.
+**Output: `42`.** Three ballast steps are exactly the karenz of `p`.
+With two ballast steps the same program stays silent — one line of difference.
 
-Der Ballast benutzt absichtlich dasselbe Literal `6` wie `a`. Ohne Interning sind
-das zwei verschiedene Zellen, alles ist disjunkt. Unter `--interning` (H3) ist es
-dieselbe Zelle, der Ballast fällt in den Kegel von `p`, und genau diese Datei
-verstummt — T2 ist damit ein Schalter-Flip auf dem Demoprogramm statt einer
-Sonderdatei.
+The ballast deliberately uses the same literal `6` as `a`. Without interning
+those are two different cells and everything is disjoint. Under `--interning`
+(H3) it is the same cell, the ballast falls into the kegel of `p`, and exactly
+this file goes silent — T2 is thereby a switch flip on the demo program rather
+than a special file.
 
-### D2 `optimiert.krz` — dieselbe Rechnung, Ballast entfernt
+### D2 `optimiert.krz` — the same computation, ballast removed
 
 ```
 a := 6
@@ -170,63 +176,64 @@ b := 7
 p := a * b
 zeige p
 ```
-**Ausgabe: `unreif (reife 0 / karenz 3)`.**
-Der Unterschied zu D1 ist exakt das, was jeder Optimierer als Erstes tut: toten
-Code entfernen. `m`, `n`, `o` werden nirgends verwendet.
+**Output: `unreif (reife 0 / karenz 3)`.**
+The difference from D1 is exactly what every optimiser does first: remove dead
+code. `m`, `n`, `o` are used nowhere.
 
-### D3 `mehr_muehe.krz` — hundert Schritte, alle am Ziel
+### D3 `mehr_muehe.krz` — a hundred steps, all of them on the target
 
 ```
 a := 6
 b := 7
 p := a * b
-z := 0                  # kegel{z}, disjunkt -> reife(p)=1
+z := 0                  # kegel{z}, disjoint -> reife(p)=1
 wiederhole 100: p := p + z
 zeige p
 ```
-Jede Iteration bindet `p` an eine neue Zelle mit
-`kegel = {neu} ∪ kegel(p_alt) ∪ {z}`; die Karenz wächst pro Iteration um 1, die
-Reife bleibt 0, weil jeder dieser Schritte im eigenen Kegel liegt.
+Each iteration binds `p` to a new cell with
+`kegel = {new} ∪ kegel(p_old) ∪ {z}`; the karenz grows by 1 per iteration, the
+reife stays 0, because every one of these steps lies inside the cell's own
+kegel.
 
-**Ausgabe: `unreif (reife 0 / karenz 104)`.**
-Hundertmal mehr Arbeit, und der Wert ist weiter entfernt als in D2. Das ist die
-Vorzeichenumkehr gegenüber jedem Proof-of-Work-Gate, live auf dem Schirm.
+**Output: `unreif (reife 0 / karenz 104)`.**
+A hundred times more work, and the value is further away than in D2. That is
+the sign reversal against every proof-of-work gate, live on screen.
 
-### D4 `duplikat.krz` — der Programm-Falsifizierer, mitgeliefert
+### D4 `duplikat.krz` — the program falsifier, shipped along
 
 ```
 a := 6
 b := 7
 p := a * b              # karenz 3
-c := 6                  # disjunkt -> reife(p)=1
-d := 7                  # disjunkt -> reife(p)=2
-q := c * d              # disjunkt -> reife(p)=3
+c := 6                  # disjoint -> reife(p)=1
+d := 7                  # disjoint -> reife(p)=2
+q := c * d              # disjoint -> reife(p)=3
 zeige p                 # 42
 zeige q                 # unreif (reife 0 / karenz 3)
 ```
-**Ausgabe: `42` und `unreif (reife 0 / karenz 3)`.**
-Die Arbeit, die `p` lesbar gemacht hat, war **nützlich** — sie hat dasselbe
-Ergebnis noch einmal berechnet. Damit ist „nur nutzlose Arbeit zahlt" widerlegt.
-Von zwei identischen Werten ist genau einer lesbar. Das steht so in der Demo, weil
-es die Claim einschränkt und nicht weginterpretiert werden soll.
+**Output: `42` and `unreif (reife 0 / karenz 3)`.**
+The work that made `p` readable was **useful** — it computed the same result a
+second time. That refutes "only useless work pays". Of two identical values
+exactly one is readable. It stands in the demo like this because it narrows the
+claim and is not to be explained away.
 
-### D5 `optimiert.krz --herzschlag` — der Einbettungs-Falsifizierer
+### D5 `optimiert.krz --herzschlag` — the embedding falsifier
 
-Das Programm aus D2, **unverändert**. Der Host injiziert vor jeder Instruktion
-`K` Zellen `h_i := 0` mit `kegel = {h_i}`, disjunkt zu allem — das Modell einer
-Umgebung, die mit eigener Rate tickt (GC-Thread, Telemetrie, Idle-Loop). Default
-`K = 3`.
+The program from D2, **unchanged**. Before each instruction the host injects `K`
+cells `h_i := 0` with `kegel = {h_i}`, disjoint from everything — the model of
+an environment ticking at its own rate (GC thread, telemetry, idle loop).
+Default `K = 3`.
 
-Da `p` bei der drittletzten Instruktion entsteht und danach nur noch `zeige p`
-folgt, gilt exakt **`reife(p) = K`**. Der Bruch ist deshalb scharf und nicht
-zufällig: Er tritt genau ab `K ≥ karenz(p) = 3` ein.
+Since `p` comes into being at the third-to-last instruction and only `zeige p`
+follows, exactly **`reife(p) = K`** holds. The break is therefore sharp and not
+accidental: it occurs precisely from `K ≥ karenz(p) = 3` on.
 
-**Ausgabe bei `K = 3`: `42`.**
-Kein Programmtext geändert, keine Substratregel verletzt, sämtliche
-Instruktionssatz-Tests grün — und die These ist unsichtbar. Der Bruch sitzt in der
-Verdrahtung. Der vollständige Verlauf `K = 0,1,2,3` läuft als T3 in §8.
+**Output at `K = 3`: `42`.**
+No program text changed, no substrate rule violated, all instruction-set tests
+green — and the thesis is invisible. The break sits in the wiring. The full
+sweep `K = 0,1,2,3` runs as T3 in §8.
 
-### Erwartete Gesamtausgabe
+### Expected complete output
 
 ```
 D1  naiv.krz                     42
@@ -235,122 +242,123 @@ D3  mehr_muehe.krz               unreif (reife 0 / karenz 104)
 D4  duplikat.krz                 42   |   q: unreif (reife 0 / karenz 3)     [Leck 6.1]
 D5  optimiert.krz --herzschlag   42                                          [Bruch 6.4]
 
-D1 gegen D2:  Ballast entfernen nimmt dem Programm die Ausgabe.
-D2 gegen D3:  Muehe am Ziel entfernt das Ziel.
-D4 und D5:    die zwei Stellen, an denen die Claim nicht traegt.
+D1 vs D2:   removing ballast takes the program's own output away.
+D2 vs D3:   effort spent on the target removes the target.
+D4 and D5:  the two places where the claim does not hold.
 ```
 
 ---
 
-## 7. Was ausdrücklich nicht optimiert wird
+## 7. What is expressly not optimised
 
-Der Reifungs-Scan in §2 ist O(|zellen| · |kegel|) pro Schritt. Die naheliegenden
-Optimierungen sind alle verboten, weil sie die Regel verändern statt sie zu
-beschleunigen:
+The ripening scan in §2 is O(|cells| · |kegel|) per step. The obvious
+optimisations are all forbidden, because they change the rule instead of
+speeding it up:
 
-* **Kegel als Bitset mit gemeinsamem Wurzelknoten** — würde alles verbinden.
-* **Literal-Deduplizierung** — H3, Kegelkollaps.
-* **Tote Zellen sammeln** — H5, ändert die Buchhaltung.
-* **Reifung faul erst bei `zeige` berechnen** — verlöre die Erzeugungsreihenfolge
-  und damit die Aussage „reift *seit* seiner Erzeugung".
+* **Kegel as a bitset with a shared root node** — would connect everything.
+* **Literal deduplication** — H3, kegel collapse.
+* **Collecting dead cells** — H5, changes the bookkeeping.
+* **Computing ripening lazily at `zeige`** — would lose the order of creation
+  and with it the statement "ripens *since* its creation".
 
-Eine korrekte Beschleunigung (Kegel als Intervall-Mengen, inkrementelle
-Disjunktheitsindizes) ist möglich und uninteressant. Sie gehört nicht in v0.
+A correct speed-up (kegel as interval sets, incremental disjointness indices) is
+possible and uninteresting. It does not belong in v0.
 
 ---
 
-## 8. Falsifikations-Suite (Teil des Artefakts, nicht Anhang)
+## 8. Falsification suite (part of the artifact, not an appendix)
 
-`karenz falsifiziere` läuft und druckt für jeden Punkt *erwartet* gegen *beobachtet*.
+`karenz falsifiziere` runs and prints, for each point, *expected* against
+*observed*.
 
-| Test | Verletzt | Erwartet | Bedeutung bei Abweichung |
+| Test | Violates | Expected | Meaning of a deviation |
 |---|---|---|---|
-| `T1 duplikat` | — | `p` → `42`, `q` → `unreif 0/3` | Bleibt der Bruch aus, ist der Kegelbegriff enger als dokumentiert. |
-| `T2 interning` | H3 | `naiv.krz` fällt von `42` auf `unreif 0/3` | Bleibt es lesbar, kollabieren die Kegel nicht wie behauptet. |
-| `T3 herzschlag` | H2 | `K=0,1,2` → `unreif K/3`; `K=3` → `42` | Weicht die Reihe ab, ist meine Erklärung der Reifungsquelle falsch. |
-| `T4 zweitprogramm` | H1 | `optimiert.krz` → `42` | Bleibt es stumm, gilt die Ein-Programm-Annahme nicht als tragend. |
-| `T5 karenz=const:1` | H4 | `karenz 104` → `karenz 1` | Wächst die Karenz weiter, erkläre ich die Antimonotonie falsch. |
-| `T6 zeige-ist-schritt` | §3 | drittes `zeige p` → `42` | Bleibt es stumm, ist die Begründung in §3 überflüssig. |
+| `T1 duplikat` | — | `p` → `42`, `q` → `unreif 0/3` | If the break fails to appear, the notion of kegel is narrower than documented. |
+| `T2 interning` | H3 | `naiv.krz` drops from `42` to `unreif 0/3` | If it stays readable, the kegel do not collapse as claimed. |
+| `T3 herzschlag` | H2 | `K=0,1,2` → `unreif K/3`; `K=3` → `42` | If the series deviates, my account of the source of ripening is wrong. |
+| `T4 zweitprogramm` | H1 | `optimiert.krz` → `42` | If it stays silent, the single-program assumption does not count as load-bearing. |
+| `T5 karenz=const:1` | H4 | `karenz 104` → `karenz 1` | If the karenz keeps growing, I explain the antimonotonicity wrongly. |
+| `T6 zeige-ist-schritt` | §3 | third `zeige p` → `42` | If it stays silent, the justification in §3 is superfluous. |
 
-T3 und T4 greifen die Einbettung an, T2 und T5 die Konfiguration, T1 und T6 das
-Programm bzw. die Semantik. Eine grüne Instruktionssatz-Suite allein hätte T2–T5
-nie hergestellt — das ist der Grund, warum sie mitläuft.
+T3 and T4 attack the embedding, T2 and T5 the configuration, T1 and T6 the
+program and the semantics respectively. A green instruction-set suite alone
+would never have produced T2–T5 — that is the reason it runs along.
 
-T3 und T4 zeigen dasselbe Ergebnis mit unterschiedlicher Herkunft der Schritte:
-einmal Host-Umgebungsarbeit, einmal ein zweiter Nutzer. **Das Substrat kann die
-beiden nicht unterscheiden** — es sieht nur Kegel. Das ist die präzise Fassung
-der Kontextannahme, die die These trägt.
+T3 and T4 show the same result with a different origin of the steps: once host
+environment work, once a second user. **The substrate cannot distinguish the
+two** — it sees only kegel. That is the precise form of the context assumption
+that carries the thesis.
 
 ---
 
-## 9. Umsetzung (gebaut)
+## 9. Implementation (built)
 
-Eine Datei, Python 3, keine Abhängigkeiten, keine Installation.
+One file, Python 3, no dependencies, no installation.
 
 ```
-karenz.py                 Zelle/Welt §1 · Schrittregel §2 · Lesen §3 ·
-                          parse §4 · Host+Schalter §5 · demo §6 · falsifiziere §8
+karenz.py                 Cell/World §1 · step rule §2 · reading §3 ·
+                          parse §4 · host+switches §5 · demo §6 · falsifiziere §8
 programme/  naiv.krz  optimiert.krz  mehr_muehe.krz  duplikat.krz
             lesen_lesen.krz (T6)     zweit.krz (T4)
 ```
 
 ```
-python3 karenz.py demo            # §6, fünf Zeilen, unter einer Minute
-python3 karenz.py falsifiziere    # §8, sechs Falsifizierer
-python3 karenz.py beweise         # BEWEIS.md §4, Invarianten + Negativkontrolle
+python3 karenz.py demo            # §6, five lines, under a minute
+python3 karenz.py falsifiziere    # §8, six falsifiers
+python3 karenz.py beweise         # BEWEIS.md §4, invariants + negative control
 python3 karenz.py lauf programme/naiv.krz [--herzschlag[=K]] [--interning]
                                          [--karenz=const:K] [--zeige-ist-schritt]
-                                         [--zweitprogramm=DATEI]
+                                         [--zweitprogramm=FILE]
 ```
 
-Der Schrankensatz — die Aussage über **alle** Läufe statt über einzelne — steht in
-[BEWEIS.md](./BEWEIS.md): `zeige z` gelingt nur, wenn mindestens `|kegel(z)|`
-kegelfremde Schritte stattgefunden haben, und ein Lauf mit gelungener Lesung umfasst
-mindestens `2·|kegel(z)|` Schritte. Satz 5 dort zeigt zugleich, dass diese Schranke
-scharf ist und sich durch **Neuberechnung** von `z` begleichen lässt — womit D4 vom
-Leck zum Theorem wird.
+The bounding theorem — the statement about **all** runs instead of individual
+ones — is in [BEWEIS.md](./BEWEIS.md): `zeige z` succeeds only if at least
+`|kegel(z)|` cone-foreign steps have taken place, and a run with a successful
+reading comprises at least `2·|kegel(z)|` steps. Theorem 5 there shows at the
+same time that this bound is tight and that it can be settled by **recomputing**
+`z` — which turns D4 from a leak into a theorem.
 
-**Abnahmekriterium erfüllt.** `demo` gibt die Tabelle aus §6 zeichengenau aus;
-`falsifiziere` bestätigt alle sechs Erwartungen aus §8 — einschließlich T1 und
-T3/T4, die die Claim einschränken. Alle sechs Erwartungen standen vor dem Bauen
-fest und wurden nicht nachträglich an das Beobachtete angepasst; die einzigen
-Korrekturen betrafen T2 (die ursprüngliche Formulierung „kein Wert wird je
-lesbar" war zu stark — Interning kollabiert nur Kegel mit *gleichen* Literalen)
-und die Rate `K` des Herzschlags, die in der Spezifikation nicht beziffert war.
+**Acceptance criterion met.** `demo` prints the table from §6 character for
+character; `falsifiziere` confirms all six expectations from §8 — including T1
+and T3/T4, which narrow the claim. All six expectations were fixed before
+building and were not adjusted afterwards to fit what was observed; the only
+corrections concerned T2 (the original wording "no value ever becomes readable"
+was too strong — interning collapses only kegel with *equal* literals) and the
+rate `K` of the heartbeat, which the specification had not quantified.
 
 ---
 
-## Anhang A — Verworfene Prämissen-Familien
+## Appendix A — Rejected families of premises
 
-Vollständig in `CONCEPT.md` §3 verankert; hier die Begründungen, damit dieses
-Dokument allein lesbar bleibt.
+Anchored in full in `CONCEPT.md` §3; here the reasons, so that this document
+stays readable on its own.
 
-**A1 — Instruktionen sind die knappe Ressource, Ausführung verbraucht sie.**
-Gescheitert an F1. X = *Chemische Abstrakte Maschine* (Berry/Boudol), *lineare
-Logikprogrammierung* (Lolli, Celf), *Multiset-Rewriting*. Wer nur „CHAM" bekommt,
-baut Multimengen von Termen, deren Reaktionen Reagenzien verbrauchen und Produkte
-erzeugen — verhaltensäquivalent, ohne dass die Prämisse etwas beigetragen hätte.
+**A1 — Instructions are the scarce resource, execution consumes them.**
+Failed F1. X = *Chemical Abstract Machine* (Berry/Boudol), *linear logic
+programming* (Lolli, Celf), *multiset rewriting*. Anyone given only "CHAM"
+builds multisets of terms whose reactions consume reagents and produce products
+— behaviourally equivalent, without the premise having contributed anything.
 
-**A2 — Gleichheit ist nicht gegeben, sondern muss bezeugt werden.**
-Gescheitert an F1. X = *Martin-Löf-Identitätstyp* / *Setoid*. Wer nur
-„propositionale Gleichheit, kein entscheidbares `==`" bekommt, baut genau das:
-Gleichheit als Typ, Beweise als Werte, Vergleich nur mit Zeugen.
+**A2 — Equality is not given but must be witnessed.**
+Failed F1. X = *Martin-Löf identity type* / *setoid*. Anyone given only
+"propositional equality, no decidable `==`" builds exactly that: equality as a
+type, proofs as values, comparison only with a witness.
 
-**A3 — Ein Wert entsteht nur als Koinzidenz zweier unabhängiger Vorschläge.**
-F1 hätte gehalten (der Zug „keine Literale, keine unäre Konstruktion" wird von
-*Join-Kalkül*, *Linda* und *byzantinischem Quorum* nicht erzeugt). Gescheitert an
-**F3**: „unabhängig" ist im Substrat nicht prüfbar — ein Programm gabelt und
-schlägt zweimal dasselbe vor. Was übrig bleibt, ist „binäre Konstruktoren mit
-Gleichheitsbedingung", also eine redundante Stelligkeit mit einem Namen darauf:
-Dekoration. Der Rest fiele dann an F1 gegen *n-of-m-Voting*.
+**A3 — A value arises only as the coincidence of two independent proposals.**
+F1 would have held (the move "no literals, no unary construction" is not
+produced by the *join calculus*, *Linda* or *byzantine quorum*). Failed **F3**:
+"independent" is not checkable in the substrate — a program forks and proposes
+the same thing twice. What remains is "binary constructors with an equality
+condition", that is, a redundant arity with a name put on it: decoration. The
+rest would then fall to F1 against *n-of-m voting*.
 
-**A4 — Es gibt keine Konstanten; jeder Wert stammt aus verrauschter Messung.**
-Gescheitert an F1, wie in der Aufgabenstellung vorhergesagt. X = *I/O-Effekt*,
-*nichtdeterministischer Automat mit Orakel*, *probabilistische Programmierung* —
-jedes davon erzeugt den Entwurf vollständig.
+**A4 — There are no constants; every value comes from a noisy measurement.**
+Failed F1, as predicted in the task statement. X = *I/O effect*,
+*nondeterministic automaton with an oracle*, *probabilistic programming* — each
+of these generates the design completely.
 
-**Ebenfalls verworfen: eine Lesart innerhalb der gewählten Familie.**
-Die stärkere Behauptung *„ein Programm kann sich nicht selbst genügen; es braucht
-einen Fremden"* ist von der Prämisse nicht gedeckt. Ballast, den ein Programm sich
-selbst schreibt, ist ihm kegel-fremd und reift seine Werte. Diese Lesart fiel vor
-dem Entwurf, nicht nachträglich.
+**Also rejected: one reading inside the chosen family.**
+The stronger claim *"a program cannot suffice unto itself; it needs a stranger"*
+is not covered by the premise. Ballast that a program writes for itself is
+kegel-foreign to it and ripens its values. This reading fell before the design,
+not afterwards.

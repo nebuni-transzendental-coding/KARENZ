@@ -1,6 +1,6 @@
-# D3 -- hundert Schritte, alle am Ziel.
-# Jede Iteration bindet p an eine neue Zelle, deren Kegel den alten enthaelt:
-# die Karenz waechst um 1, die Reife bleibt 0.
+# D3 -- a hundred steps, all of them on the target.
+# Each iteration binds p to a new cell whose kegel contains the old one:
+# the karenz grows by 1, the reife stays 0.
 a := 6
 b := 7
 p := a * b

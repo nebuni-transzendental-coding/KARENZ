@@ -1,6 +1,6 @@
-# D4 / T1 -- der Programm-Falsifizierer, mitgeliefert (CONCEPT.md 6.1).
-# c, d, q berechnen dasselbe Ergebnis noch einmal. Ihr Kegel ist zu dem von p
-# disjunkt, also reift p -- bezahlt mit NUETZLICHER Arbeit.
+# D4 / T1 -- the program falsifier, shipped along (CONCEPT.md 6.1).
+# c, d, q compute the same result a second time. Their kegel is disjoint from
+# the one of p, so p ripens -- paid for with USEFUL work.
 a := 6
 b := 7
 p := a * b

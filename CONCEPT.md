@@ -1,295 +1,304 @@
-# KARENZ — Konzept
+# KARENZ — Concept
 
-Ein Substrat, in dem Lesbarkeit ausschließlich mit Arbeit bezahlt wird, die dem
-gelesenen Wert nichts beiträgt.
+A substrate in which readability is paid for exclusively with work that
+contributes nothing to the value being read.
+
+Three German terms are kept throughout because they carry the thesis rather than
+the mechanics: **karenz** (the waiting period after which a claim arises — the
+reading threshold), **reife** (ripeness — the counter of foreign steps) and
+**kegel** (the dependency cone). A fourth, **ballast**, is the same word in
+English and carries a warning: it says nothing about usefulness (see 6.1).
 
 ---
 
-## 1. Nordstern und Zweck
+## 1. North star and purpose
 
-**Was ein Aufruf zeigt** — die fünf Demo-Zeilen, hier annotiert um das Programm, das sie
-erzeugt. Die Spalte *Ausgabe* zitiert wörtlich; die vollständige Ausgabe im Mitschnitt steht in
-[`DESIGN.md`](DESIGN.md) §6.
+**What one call shows** — the five demo lines, annotated here with the program
+that produces them. The *Output* column quotes verbatim; the complete output as
+a transcript is in [`DESIGN.md`](DESIGN.md) §6.
 
-| | Programm | Ausgabe |
+| | Program | Output |
 |---|---|---|
-| **D1** | `naiv.krz` — `a:=6  b:=7  p:=a*b`, dazu 3 Schritte Ballast | `42` |
-| **D2** | `optimiert.krz` — dasselbe, Ballast entfernt | `unreif (reife 0 / karenz 3)` |
-| **D3** | `mehr_muehe.krz` — dasselbe, 100 Schritte zusätzlich *auf `p`* | `unreif (reife 0 / karenz 104)` |
-| **D4** | `duplikat.krz` — dasselbe, Neuberechnung unter neuem Namen | `42`, daneben `q: unreif (reife 0 / karenz 3)` — Leck 6.1 |
-| **D5** | `optimiert.krz --herzschlag` — Programm unverändert | `42` — Bruch 6.4 |
+| **D1** | `naiv.krz` — `a:=6  b:=7  p:=a*b`, plus 3 steps of ballast | `42` |
+| **D2** | `optimiert.krz` — the same, ballast removed | `unreif (reife 0 / karenz 3)` |
+| **D3** | `mehr_muehe.krz` — the same, 100 extra steps *on `p`* | `unreif (reife 0 / karenz 104)` |
+| **D4** | `duplikat.krz` — the same, recomputed under a new name | `42`, beside it `q: unreif (reife 0 / karenz 3)` — leak 6.1 |
+| **D5** | `optimiert.krz --herzschlag` — program unchanged | `42` — break 6.4 |
 
-Ein Aufruf, unter einer Minute, fünf Zeilen.
+One call, under a minute, five lines.
 
-**Welche Eigenschaft dadurch sichtbar wird:**
+**Which property this makes visible:**
 
-* D1 gegen D2: Ein Optimierer, der toten Code entfernt — die selbstverständlichste
-  Transformation, die es gibt — nimmt dem Programm die Fähigkeit, sein eigenes
-  Ergebnis auszugeben. Die Rechnung ist identisch, das Resultat identisch, nur der
-  Ballast fehlt. **Bezahlt wird mit Schritten außerhalb des Kegels von `p`.**
-  Nicht — wie das Wort „Ballast" nahelegt — mit *nutzloser* Arbeit: „Ballast" ist
-  `[EVOKATIV]`, und D4 zeigt unten, dass auch nützliche Arbeit zahlt, solange ihr
-  Kegel disjunkt ist. Wer nur diesen Abschnitt liest, soll nicht die stärkere
-  Lesart mitnehmen, die §7.2 ausdrücklich zurückweist.
-* D2 gegen D3: Hundert zusätzliche Schritte, die alle *am Wert selbst* arbeiten,
-  machen ihn nicht lesbarer, sondern strikt unlesbarer — die Karenz wächst, die
-  Reife nicht. **Mühe am Ziel ist antimonoton.** Genau das trennt KARENZ von jedem
-  Proof-of-Work-, Quota- und Scheduler-Gate, in denen mehr Arbeit immer näher ans
-  Ziel führt.
-* D4 und D5 sind die zwei Falsifizierer, die ich selbst mitliefere (Abschnitt 6).
-
----
-
-## 2. Konstitutive Eigenschaft (ein Satz)
-
-> Ein Wert wird lesbar allein durch Rechenschritte, deren Abhängigkeitskegel mit
-> seinem eigenen disjunkt ist; Arbeit an ihm selbst zahlt nie, sondern erhöht den
-> Preis.
+* D1 against D2: an optimiser that removes dead code — the most self-evident
+  transformation there is — takes away the program's ability to print its own
+  result. The computation is identical, the result is identical, only the
+  ballast is missing. **Payment is made in steps outside the kegel of `p`.**
+  Not — as the word "ballast" suggests — in *useless* work: "ballast" is
+  `[EVOCATIVE]`, and D4 below shows that useful work pays too, as long as its
+  kegel is disjoint. Anyone reading only this section should not walk away with
+  the stronger reading that §7.2 expressly rejects.
+* D2 against D3: a hundred extra steps, all of them working *on the value
+  itself*, do not make it more readable but strictly less readable — the karenz
+  grows, the reife does not. **Effort on the target is antimonotone.** That is
+  exactly what separates KARENZ from every proof-of-work, quota and scheduler
+  gate, in which more work always brings the target closer.
+* D4 and D5 are the two falsifiers I ship myself (section 6).
 
 ---
 
-## 3. Prämisse (festgehalten in Schritt 1, vor jedem Entwurf)
+## 2. Constitutive property (one sentence)
 
-**Familie F3, Register temporal/prozessual:**
-
-> **P:** Ein Wert reift weder durch Zeit noch durch eigene Herstellung, sondern
-> nur durch Rechenarbeit, die ihn nicht braucht.
-
-Die vier verworfenen Familien (Instruktionen-als-Ressource, bezeugte Gleichheit,
-Koinzidenz zweier Vorschläge, Messung/Rauschen) stehen mit Begründung in
-`DESIGN.md`, Anhang A.
+> A value becomes readable solely through computation steps whose dependency
+> cone is disjoint from its own; work on the value itself never pays, it raises
+> the price.
 
 ---
 
-## 4. F1 — Der Erzeugungs-Test
+## 3. Premise (fixed in step 1, before any design)
 
-### 4.1 Wahl von X
+**Family F3, temporal/processual register:**
 
-Was ein kompetenter Ingenieur beim **Ansehen** des fertigen Artefakts sagen würde
-(Kegelmengen, Disjunktheitstests, ein Zähler pro Zelle, ein blockierendes `zeige`):
+> **P:** A value ripens neither through time nor through its own manufacture,
+> but only through computational work that does not need it.
 
-* **X_a — „Im Grunde ein Interpreter mit Proof-of-Work-Gate vor der Ausgabe."**
-* **X_b — „Im Grunde ein Quota-/Token-Bucket-Limit auf Lesezugriffe."**
-* **X_c — „Im Grunde Taint-/Information-Flow-Tracking."** (wegen der Kegelmengen)
+The four rejected families (instructions-as-resource, witnessed equality,
+coincidence of two proposals, measurement/noise) are given with reasons in
+`DESIGN.md`, appendix A.
 
-Ein vierter Kandidat, generationelle GC-Promotion („ein Objekt reift, indem
-*andere* allozieren"), liegt begrifflich nahe und wird in 4.3 mitbehandelt.
+---
 
-### 4.2 Das Gedankenexperiment, je X
+## 4. F1 — The generation test
 
-| X | Was der Ingenieur baut | Baut er dieses Artefakt? |
+### 4.1 Choice of X
+
+What a competent engineer would say on **looking at** the finished artifact
+(kegel sets, disjointness tests, one counter per cell, a blocking `zeige`):
+
+* **X_a — "Basically an interpreter with a proof-of-work gate before the output."**
+* **X_b — "Basically a quota / token-bucket limit on read accesses."**
+* **X_c — "Basically taint / information-flow tracking."** (because of the kegel sets)
+
+A fourth candidate, generational GC promotion ("an object ripens by *others*
+allocating"), is conceptually close and is treated along with the rest in 4.3.
+
+### 4.2 The thought experiment, per X
+
+| X | What the engineer builds | Does he build this artifact? |
 |---|---|---|
-| **X_a** PoW-Gate | Vor der Ausgabe N Hashes rechnen, dann freigeben. Die Arbeit ist dem Ziel **gewidmet** (der Nonce committet auf den Block). | **Nein.** Bei ihm ist Arbeit am Ziel genau das, was freigibt. Bei KARENZ ist sie das Einzige, was *nicht* freigibt. Vorzeichen umgekehrt. |
-| **X_b** Quota | Globaler Zähler, nach k Schritten (oder t Sekunden) ist gelesen erlaubt. | **Nein.** Ein globaler Zähler kennt kein „relativ zu welchem Wert". D2 und D3 wären bei ihm ununterscheidbar: beide haben Schritte gemacht. |
-| **X_c** IFC/Taint | Labels/Kegel propagieren, illegale Flüsse **verbieten**. | **Nein.** IFC nutzt Kegel als Verbotskriterium und **kreditiert nie**. Kein IFC-System belohnt einen Wert dafür, dass anderswo etwas Unverwandtes gerechnet wurde. |
-| GC-Promotion | Objekt wird nach überlebten Sammlungen befördert. | **Nein.** Promotion ist für das Programm unsichtbar und blockiert nie ein Lesen. |
+| **X_a** PoW gate | Compute N hashes before the output, then release. The work is **dedicated** to the target (the nonce commits to the block). | **No.** For him, work on the target is precisely what releases. In KARENZ it is the one thing that does *not* release. Sign reversed. |
+| **X_b** Quota | Global counter; after k steps (or t seconds) reading is allowed. | **No.** A global counter knows no "relative to which value". D2 and D3 would be indistinguishable to him: both have taken steps. |
+| **X_c** IFC/taint | Propagate labels/cones, **forbid** illegal flows. | **No.** IFC uses cones as a criterion for prohibition and **never credits**. No IFC system rewards a value for something unrelated having been computed elsewhere. |
+| GC promotion | Object is promoted after surviving collections. | **No.** Promotion is invisible to the program and never blocks a read. |
 
-### 4.3 Die Ableitungskette
+### 4.3 The derivation chain
 
 ```
-P: "reift nur durch Arbeit, die ihn nicht braucht"
+P: "ripens only through work that does not need it"
  |
- |-- (i) "ihn nicht braucht" ist relativ zu IHM
- |        -> Reife ist eine Groesse PRO WERT, nicht global.
+ |-- (i) "does not need it" is relative to IT
+ |        -> reife is a quantity PER VALUE, not a global one.
  |
- |-- (ii) "braucht nicht" muss im Substrat entscheidbar sein
- |        -> Abhaengigkeitskegel + Disjunktheitstest ist die einzige im
- |           Substrat verfuegbare Approximation.
+ |-- (ii) "does not need" must be decidable inside the substrate
+ |        -> dependency cone + disjointness test is the only approximation
+ |           available inside the substrate.
  |
- |-- (iii) Herstellungsarbeit ist per Definition NICHT fremd
- |        -> sie kann nie reifen. Bindet man die Schwelle an die
- |           Herstellungskosten, wirkt eigene Arbeit antimonoton.
+ |-- (iii) manufacturing work is by definition NOT foreign
+ |        -> it can never ripen. Bind the threshold to the cost of
+ |           manufacture, and one's own work acts antimonotonically.
  v
-ZUG: Reifezaehler pro Wert, gespeist ausschliesslich von kegel-disjunkten
-     Schritten, mit antimonotoner Wirkung eigener Arbeit.
+MOVE: a reife counter per value, fed exclusively by kegel-disjoint steps,
+      with an antimonotone effect of one's own work.
  |
  v
-FEHLT IN X_a/X_b/X_c: alle drei fuehren globale, in Arbeit MONOTONE Zaehler.
+MISSING IN X_a/X_b/X_c: all three keep global counters that are MONOTONE in work.
 ```
 
-**Selbstkritik am ersten Pfeil.** (i) und (ii) sind erzwungen: ohne
-Wert-Relativität hat „ihn nicht braucht" keinen Referenten, und ohne
-Kegel-Disjunktheit gibt es im Substrat keinen anderen Test dafür. (iii) ist
-**teilweise** erzwungen: dass eigene Arbeit *nicht kreditiert*, folgt direkt aus P;
-dass sie den Preis *erhöht*, folgt erst aus der zusätzlichen Wahl
-`karenz(v) = |kegel(v)|`. Diese Wahl ist die einzige ohne freie Konstante, aber sie
-ist eine Wahl. Ich weise sie als solche aus, statt sie der Prämisse
-unterzuschieben.
+**Self-criticism of the first arrow.** (i) and (ii) are forced: without
+value-relativity "does not need it" has no referent, and without kegel
+disjointness there is no other test for it inside the substrate. (iii) is
+**partly** forced: that one's own work *does not credit* follows directly from
+P; that it *raises* the price follows only from the additional choice
+`karenz(v) = |kegel(v)|`. That choice is the only one without a free constant,
+but it is a choice. I mark it as such instead of slipping it into the premise.
 
-**Was die Prämisse sonst noch offenlässt.** Erzwungen ist die *qualitative Form*
-des Zuges — pro Wert, fremd-kreditiert, nicht selbst-kreditierend. Drei
-Freiheitsgrade bleiben, und alle drei sind Wahlen, keine Folgerungen:
+**What else the premise leaves open.** What is forced is the *qualitative form*
+of the move — per value, foreign-credited, not self-crediting. Three degrees of
+freedom remain, and all three are choices, not consequences:
 
-* **Kegeltiefe.** „braucht ihn nicht" wird hier als *transitiver* Kegel gelesen.
-  Die *direkte* Referenz wäre ebenso prämissenkonform und ergäbe ein anderes
-  Substrat — D3s wachsende `karenz 104` hängt an der transitiven Wahl.
-* **Kreditgranularität.** `reife += 1` je Fremdschritt. Eine Gewichtung nach
-  Kegelgröße oder Rechenaufwand wäre gleichermaßen zulässig.
-* **Schwellenformel.** `karenz = |kegel|`, siehe (iii) oben.
+* **Cone depth.** "does not need it" is read here as the *transitive* cone. The
+  *direct* reference would be equally premise-conformant and would yield a
+  different substrate — D3's growing `karenz 104` hangs on the transitive
+  choice.
+* **Credit granularity.** `reife += 1` per foreign step. A weighting by kegel
+  size or by computational cost would be equally admissible.
+* **Threshold formula.** `karenz = |kegel|`, see (iii) above.
 
-Grob geschätzt sind vier Fünftel des Mechanismus erzwungen und ein Fünftel
-gewählt. Der F1-Zug — die Kombination *pro Wert · kegel-disjunkt kreditiert ·
-eigene Arbeit zahlt nicht* — liegt vollständig im erzwungenen Teil; die drei
-Freiheitsgrade betreffen seine Kalibrierung, nicht seine Identität.
+Roughly estimated, four fifths of the mechanism are forced and one fifth is
+chosen. The F1 move — the combination *per value · credited kegel-disjointly ·
+one's own work does not pay* — lies entirely in the forced part; the three
+degrees of freedom concern its calibration, not its identity.
 
-**Perversität des Zuges.** Er ist ingenieurmäßig nicht motivierbar: er verlangt,
-für jede lebende Zelle bei jedem Schritt einen Mengenschnitt zu prüfen, macht
-Programme durch Optimierung kaputt, macht Common-Subexpression-Elimination
-tödlich (Abschnitt 6.3) und stellt sicher, dass niemand sein eigenes Ergebnis
-durch Anstrengung erreichen kann. Kein Zweck verlangt das.
-
----
-
-## 5. F2 — Anti-Gaming-Spiegel
-
-**Frage:** Sagt eine Reduktion das *überraschende* Verhalten vorher — D2 gegen D3,
-also „optimieren macht stumm **und** mehr Mühe am Ziel macht stummer"?
-
-* „Quota" (X_b) sagt nur „irgendwann blockiert es" vorher — Oberklasse.
-* **„Proof of Work" (X_a) ist der gefährliche Fall und war feiner als mein erstes
-  X.** PoW sagt „nutzlos verbrannte Arbeit ist die Währung" vorher — das ist die
-  halbe Überraschung. **F1 wurde deshalb mit X_a wiederholt.**
-* Ergebnis der Wiederholung: PoW erklärt D1/D2, aber sagt für D3 das **Gegenteil**
-  vorher. In jedem PoW-System bringt zusätzliche Arbeit am Ziel das Ziel näher; in
-  KARENZ entfernt sie es. Diese Vorzeichenumkehr wird von keiner der Reduktionen
-  erzeugt.
-* Ein X, das die Umkehr vorhersagt, müsste „PoW, bei dem der Nonce nur zählt, wenn
-  er nichts mit dem Block zu tun hat" lauten — das enthält meinen Zug bereits und
-  ist nach den Regeln als X unzulässig.
-
-**Sieb-Ergebnis: durchgelassen, nach einer Wiederholung von F1 mit dem feineren X_a.**
+**Perversity of the move.** It cannot be motivated in engineering terms: it
+demands a set intersection for every living cell at every step, it breaks
+programs through optimisation, it makes common-subexpression elimination lethal
+(section 6.3), and it ensures that nobody can reach their own result by effort.
+No purpose demands that.
 
 ---
 
-## 6. F3 — Falsifizierer
+## 5. F2 — Anti-gaming mirror
 
-Jeder Punkt ist eine konkrete Beobachtung, die die Claim widerlegt. Die Angriffe 6.4
-und 6.5 greifen die **Einbettung** an, nicht das Programm.
+**Question:** does a reduction predict the *surprising* behaviour — D2 against
+D3, that is, "optimising makes it silent **and** more effort on the target makes
+it more silent"?
 
-### 6.1 Duplikat-Angriff (Programm) — *erwarteter Bruch, wird mitgeliefert*
-Berechnet man dasselbe Ergebnis unter frischen Namen, ist der Kegel disjunkt, das
-Original reift, und die Arbeit war **nützlich**. Das falsifiziert die starke
-Lesart „nur nutzlose Arbeit zahlt". Es falsifiziert **nicht** die konstitutive
-Eigenschaft aus Abschnitt 2, die nur über Kegel redet. Konsequenz: Die Claim steht
-in der engen Form; das Leck läuft als Demo D4 mit. Nebenbefund, den ich nicht
-wegdefinieren will: von zwei identischen Werten ist genau einer lesbar.
+* "Quota" (X_b) predicts only "at some point it blocks" — a superclass.
+* **"Proof of work" (X_a) is the dangerous case and was finer than my first X.**
+  PoW predicts "uselessly burnt work is the currency" — that is half the
+  surprise. **F1 was therefore repeated with X_a.**
+* Result of the repetition: PoW explains D1/D2 but predicts the **opposite** for
+  D3. In every PoW system additional work on the target brings the target
+  closer; in KARENZ it moves it away. This sign reversal is generated by none of
+  the reductions.
+* An X that did predict the reversal would have to read "PoW in which the nonce
+  counts only if it has nothing to do with the block" — that already contains my
+  move and is inadmissible as an X under the rules.
 
-### 6.2 Ausbleiben des Bruchs in 6.1
-Falls D4 **nicht** bricht, ist mein Kegelbegriff enger als beschrieben (etwa weil
-Literale interniert werden) — dann ist die Beschreibung in `DESIGN.md` falsch.
-
-### 6.3 Kegel-Kollaps (Programm) — *bestätigt als T2*
-Werden gleiche Literale zu einer Zelle zusammengelegt (Value Numbering, CSE,
-String-Interning der Host-Sprache), fällt der Ballast in den Kegel des Ziels und
-das Programm verstummt. Gemessen: `naiv.krz` gibt `42` aus und unter
-`--interning` `unreif (reife 0 / karenz 3)` — **allein weil sein Ballast zufällig
-dasselbe Literal `6` verwendet wie ein Faktor des Ergebnisses**. Eine
-Wertkoinzidenz in unbeteiligtem Code entscheidet über die Lesbarkeit.
-Beobachtung, die widerlegt: dasselbe Programm bleibt unter `--interning` lesbar.
-Dann kollabieren die Kegel nicht wie beschrieben.
-
-### 6.4 Herzschlag (Einbettung) — *bestätigt als T3*
-Fügt der Host irgendeine nicht zugerechnete Schrittquelle hinzu — Idle-Loop,
-GC-Thread, Telemetrie-Tick, ein REPL, das den Prompt als Schritt zählt —, reift
-alles gratis, D2 druckt 42, und **jeder Instruktionssatz-Test bleibt grün**.
-Gemessen über die Umgebungsrate `K` (Takte je Instruktion): `K=0,1,2` ergibt
-`unreif (reife K / karenz 3)`, `K=3` ergibt `42`. Der Bruch tritt exakt ab
-`K ≥ karenz(p)` ein. Beobachtung, die widerlegt: Der Referenz-Host macht auch nur
-einen Schritt, der keiner Nutzerzelle zugerechnet ist. Läuft als `--herzschlag[=K]`.
-
-### 6.5 Mehrprogramm-Welt (Einbettung) — *bestätigt als T4*
-Zwei unabhängige Nutzerprogramme in derselben Welt reifen einander umsonst. Die
-Antagonie zwischen Effizienz und Lesbarkeit gilt also nur in einer **geschlossenen
-Ein-Programm-Welt**. Das ist die tragende Kontextannahme. Beobachtung, die
-widerlegt: die Claim wird ohne diese Einschränkung behauptet.
-
-Gemessen liefert T4 dasselbe Ergebnis wie T3 (`42`) — mit dem Unterschied, dass
-die Schritte hier von einem zweiten Nutzerprogramm stammen statt vom Host. **Das
-Substrat kann die beiden nicht unterscheiden; es sieht nur Kegel.** Das ist die
-schärfste Fassung der Einschränkung: Nicht die Herkunft der Fremdarbeit trägt die
-These, sondern allein ihre Abwesenheit.
-
-### 6.6 Karenz-Konfiguration (Einbettung) — *bestätigt als T5*
-Ist `karenz` konfigurierbar (`--karenz=const:1`, `--karenz=0`), verschwindet die
-Antimonotonie und damit der Unterschied zu X_b. Gemessen: D3 meldet `karenz 104`
-im Referenzbetrieb und `karenz 1` unter `--karenz=const:1`; die eigene Mühe
-erhöht den Preis dann nicht mehr. Beobachtung, die widerlegt: D3 zeigt die Umkehr
-auch unter `--karenz=const:1` — dann erkläre ich den Effekt falsch.
-
-### 6.7 Lesen als Schritt (Semantik) — *bestätigt als T6*
-Wäre `zeige` ein Schritt, könnte ein Programm sich durch bloße Wiederholung des
-Lesens selbst reif lesen. Gemessen unter `--zeige-ist-schritt`: dreimal
-`zeige p` liefert `unreif 1/3`, `unreif 2/3`, `42`. Im Referenzbetrieb bleibt es
-dreimal `unreif 0/3`. Das ist der Grund für die Festlegung in `DESIGN.md` §3, und
-es ist die Stelle, an der die konstitutive Eigenschaft am billigsten zu
-verlieren wäre.
+**Sieve result: passed, after one repetition of F1 with the finer X_a.**
 
 ---
 
-## 7. Ehrlichkeits-Grenze — was **nicht** behauptet wird
+## 6. F3 — Falsifiers
 
-1. **Nicht:** „Ein Programm kann sich nicht selbst genügen." Es kann. Ballast, der
-   ihm selbst fremd ist, reicht. Diese stärkere Lesart hat die Prämisse nie getragen
-   und wurde in Schritt 2 verworfen.
-2. **Nicht:** „Nur nutzlose Arbeit zahlt." 6.1 zeigt das Gegenteil. Behauptet wird
-   nur: Arbeit **im Kegel** zahlt nicht.
-3. **Nicht:** eine Aussage über Zeit, Nebenläufigkeit oder Verteilung. KARENZ hat
-   keine Uhr und keinen Nichtdeterminismus.
-4. **Nicht:** Linearität oder Affinität. Werte sind frei kopierbar und beliebig oft
-   lesbar; nichts wird durch Lesen verbraucht. Die Knappheit sitzt woanders.
-5. **Nicht:** Berechnungsstärke. v0 hat keine Schleifen mit datenabhängigem Abbruch
-   und keine Bedingungen; es ist nicht Turing-vollständig. Die Claim betrifft die
-   Verrechnung von Lesbarkeit, nicht die Ausdrucksstärke.
-6. **Nicht:** Sicherheit, Kryptografie oder Zugriffskontrolle. Die Zählerabfrage
-   `stand` legt Kegelgrößen offen; sie hängt nicht vom Wertinhalt ab, aber sie ist
-   ein Kanal.
-7. **Nicht:** Neuheit im Sinne von „so etwas gab es noch nie". Behauptet wird
-   ausschließlich das Ergebnis von F1/F2: ein Zwang, der aus Zweckmäßigkeit nicht
-   entstanden wäre.
+Each point is a concrete observation that would refute the claim. Attacks 6.4
+and 6.5 attack the **embedding**, not the program.
+
+### 6.1 Duplicate attack (program) — *expected break, shipped along*
+If one computes the same result under fresh names, the kegel is disjoint, the
+original ripens, and the work was **useful**. That falsifies the strong reading
+"only useless work pays". It does **not** falsify the constitutive property from
+section 2, which speaks only of kegel. Consequence: the claim stands in the
+narrow form; the leak runs along as demo D4. A side finding I do not want to
+define away: of two identical values exactly one is readable.
+
+### 6.2 Absence of the break in 6.1
+If D4 does **not** break, my notion of kegel is narrower than described (for
+instance because literals get interned) — then the description in `DESIGN.md` is
+wrong.
+
+### 6.3 Kegel collapse (program) — *confirmed as T2*
+If equal literals are merged into one cell (value numbering, CSE, string
+interning of the host language), the ballast falls into the kegel of the target
+and the program goes silent. Measured: `naiv.krz` prints `42` and, under
+`--interning`, `unreif (reife 0 / karenz 3)` — **solely because its ballast
+happens to use the same literal `6` as a factor of the result**. A coincidence
+of values in unrelated code decides readability.
+Observation that would refute: the same program stays readable under
+`--interning`. Then the kegel do not collapse as described.
+
+### 6.4 Heartbeat (embedding) — *confirmed as T3*
+If the host adds any unattributed source of steps — idle loop, GC thread,
+telemetry tick, a REPL that counts the prompt as a step — everything ripens for
+free, D2 prints 42, and **every instruction-set test stays green**. Measured
+over the environment rate `K` (ticks per instruction): `K=0,1,2` yields
+`unreif (reife K / karenz 3)`, `K=3` yields `42`. The break occurs exactly from
+`K ≥ karenz(p)` on. Observation that would refute: the reference host takes even
+one step that is not charged to a user cell. Runs as `--herzschlag[=K]`.
+
+### 6.5 Multi-program world (embedding) — *confirmed as T4*
+Two independent user programs in the same world ripen each other for nothing.
+The antagonism between efficiency and readability therefore holds only in a
+**closed single-program world**. That is the load-bearing context assumption.
+Observation that would refute: the claim is asserted without this restriction.
+
+Measured, T4 delivers the same result as T3 (`42`) — with the difference that
+here the steps come from a second user program instead of from the host. **The
+substrate cannot tell the two apart; it sees only kegel.** That is the sharpest
+form of the restriction: it is not the origin of the foreign work that carries
+the thesis, but solely its absence.
+
+### 6.6 Karenz configuration (embedding) — *confirmed as T5*
+If `karenz` is configurable (`--karenz=const:1`, `--karenz=0`), the
+antimonotonicity disappears and with it the difference from X_b. Measured: D3
+reports `karenz 104` in reference operation and `karenz 1` under
+`--karenz=const:1`; one's own effort then no longer raises the price.
+Observation that would refute: D3 shows the reversal under `--karenz=const:1`
+too — then I explain the effect wrongly.
+
+### 6.7 Reading as a step (semantics) — *confirmed as T6*
+If `zeige` were a step, a program could read itself ripe by merely repeating the
+read. Measured under `--zeige-ist-schritt`: three times `zeige p` yields
+`unreif 1/3`, `unreif 2/3`, `42`. In reference operation it stays `unreif 0/3`
+three times. That is the reason for the stipulation in `DESIGN.md` §3, and it is
+the place where the constitutive property would be lost most cheaply.
 
 ---
 
-## 8. Mechanik als Skizze
+## 7. Honesty boundary — what is **not** claimed
 
-Vollständige Semantik in `DESIGN.md`. Der Kern:
+1. **Not:** "a program cannot suffice unto itself." It can. Ballast that is
+   foreign to it suffices. This stronger reading was never carried by the
+   premise and was rejected in step 2.
+2. **Not:** "only useless work pays." 6.1 shows the opposite. All that is
+   claimed is: work **inside the kegel** does not pay.
+3. **Not:** a statement about time, concurrency or distribution. KARENZ has no
+   clock and no nondeterminism.
+4. **Not:** linearity or affinity. Values are freely copyable and readable
+   arbitrarily often; nothing is consumed by reading. The scarcity sits
+   elsewhere.
+5. **Not:** computational power. v0 has no loops with data-dependent
+   termination and no conditionals; it is not Turing-complete. The claim
+   concerns the accounting of readability, not expressive power.
+6. **Not:** security, cryptography or access control. The counter query `stand`
+   exposes kegel sizes; it does not depend on the content of the value, but it
+   is a channel.
+7. **Not:** novelty in the sense of "nothing like this has ever existed". All
+   that is claimed is the result of F1/F2: a constraint that would not have
+   arisen from expediency.
+
+---
+
+## 8. Mechanics as a sketch
+
+Complete semantics in `DESIGN.md`. The core:
 
 ```
-Zelle  = { id, wert, kegel: Menge[Id], karenz: Nat, reife: Nat }
+Cell  = { id, value, kegel: Set[Id], karenz: Nat, reife: Nat }
 
-erzeugen(t, args):
-    t.kegel  = {t.id} vereinigt mit kegel(a) fuer alle a in args
+create(t, args):
+    t.kegel  = {t.id} union kegel(a) for all a in args
     t.karenz = |t.kegel|
     t.reife  = 0
-    fuer jede andere lebende Zelle z:
-        wenn kegel(t) geschnitten kegel(z) == leer:  z.reife += 1
+    for every other living cell z:
+        if kegel(t) intersect kegel(z) == empty:  z.reife += 1
 
 zeige(z):
-    wenn z.reife >= z.karenz:  gib z.wert aus
-    sonst:                     "unreif (reife R / karenz K)"     # kein Schritt
+    if z.reife >= z.karenz:  print z.value
+    else:                    "unreif (reife R / karenz K)"     # not a step
 ```
 
-`zeige` ist selbst kein Schritt und reift nichts — sonst könnte Lesen sich selbst
-bezahlen.
+`zeige` is itself not a step and ripens nothing — otherwise reading could pay
+for itself.
 
 ---
 
-## 9. Glossar
+## 9. Glossary
 
-| Begriff | Status | Definition bzw. Warnung |
+| Term | Status | Definition or warning |
 |---|---|---|
-| **Zelle** | `[VERBINDLICH]` | Unveränderliches Tupel `(id, wert, kegel, karenz, reife)`. |
-| **Abhängigkeitskegel** `kegel(z)` | `[VERBINDLICH]` | `{z.id} ∪ ⋃ kegel(arg)`, transitiv, rein syntaktisch. |
-| **Fremdschritt** (bzgl. z) | `[VERBINDLICH]` | Schritt, der Zelle `t` erzeugt mit `kegel(t) ∩ kegel(z) = ∅`. |
-| **Reife** `reife(z)` | `[VERBINDLICH]` | Anzahl der Fremdschritte seit Erzeugung von `z`. Ein Zähler, nichts weiter. |
-| **Karenz** `karenz(z)` | `[VERBINDLICH]` | Schwelle, `= |kegel(z)|`. |
-| **Lesbar** | `[VERBINDLICH]` | `reife(z) ≥ karenz(z)`. |
-| **Welt** | `[VERBINDLICH]` | Menge der Zellen plus Schrittzähler. Geschlossen: keine Schrittquelle außerhalb. |
-| **Schritt** | `[VERBINDLICH]` | Eine Zellerzeugung. `zeige` und `stand` sind keine Schritte. |
-| „Fremdheit", „das Fremde" | `[EVOKATIV]` | Kurzwort für Kegel-Disjunktheit. **Nie beweisführend.** Kein Bezug auf Alterität irgendeiner Art. |
-| „Reifen", „Mündigkeit" | `[EVOKATIV]` | Prosa für „Zähler erreicht Schwelle". **Nie beweisführend.** |
-| „Ballast", „Verschwendung" | `[EVOKATIV]` | Prosa für Schritte mit disjunktem Kegel. Sagt nichts über Nutzen — siehe 6.1. |
-| „Beobachtung" | `[EVOKATIV]` | Prosa für `zeige`. |
-| „Anerkennung" | `[EVOKATIV]` | Kommt in KARENZ **nicht** vor; hier nur genannt, damit es nicht später einwandert. |
+| **Cell** | `[BINDING]` | Immutable tuple `(id, value, kegel, karenz, reife)`. |
+| **kegel** `kegel(z)` — the dependency cone | `[BINDING]` | `{z.id} ∪ ⋃ kegel(arg)`, transitive, purely syntactic. |
+| **Foreign step** (w.r.t. z) | `[BINDING]` | A step creating cell `t` with `kegel(t) ∩ kegel(z) = ∅`. |
+| **reife** `reife(z)` — ripeness | `[BINDING]` | Number of foreign steps since the creation of `z`. A counter, nothing more. |
+| **karenz** `karenz(z)` — the waiting period after which a claim arises | `[BINDING]` | Threshold, `= \|kegel(z)\|`. |
+| **Readable** | `[BINDING]` | `reife(z) ≥ karenz(z)`. |
+| **World** | `[BINDING]` | Set of cells plus step counter. Closed: no source of steps outside it. |
+| **Step** | `[BINDING]` | One cell creation. `zeige` and `stand` are not steps. |
+| "foreignness", "the foreign" | `[EVOCATIVE]` | Shorthand for kegel disjointness. **Never probative.** No reference to alterity of any kind. |
+| "ripening", "coming of age" | `[EVOCATIVE]` | Prose for "counter reaches threshold". **Never probative.** |
+| "ballast", "waste" | `[EVOCATIVE]` | Prose for steps with a disjoint kegel. Says nothing about usefulness — see 6.1. |
+| "observation" | `[EVOCATIVE]` | Prose for `zeige`. |
+| "recognition" | `[EVOCATIVE]` | Does **not** occur in KARENZ; named here only so that it does not migrate in later. |
 
-Die Zeile, an der sich Gewicht ohne Argument einschleichen würde, ist
-„Fremdheit". Sie ist im Substrat exakt ein Mengenschnitt auf Integer-Ids.
+The line at which weight would slip in without argument is "foreignness". Inside
+the substrate it is exactly one set intersection on integer ids.
