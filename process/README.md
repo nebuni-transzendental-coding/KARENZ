@@ -47,6 +47,14 @@ For the same reason the reviews name working directories (`../OPUSab/`, `OPUS/`)
 that are not part of this repository. They were folders on the machine where the
 work happened. What they refer to is what now sits in the repository root.
 
+**One change of form, none of wording (2026-10-08).** `ENTWICKLUNGSPROMPT.md` was an
+editor export: headings, bold markers and indentation had been written out as escape
+sequences, so GitHub showed the task statement as one unformatted block. Those escapes
+were removed — 33 escaped characters and 26 encoded spaces — and nothing else. The
+commit's word diff shows only those tokens. An English translation of its filter
+section is in [`../FILTERS.md`](../FILTERS.md); the German text here stays
+authoritative.
+
 ---
 
 ## Two things worth knowing before reading

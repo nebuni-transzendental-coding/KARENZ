@@ -1,8 +1,8 @@
-\# THREAD B — Ein Substrat mit generativem Zwang
+# THREAD B — Ein Substrat mit generativem Zwang
 
 
 
-\## Rahmen
+## Rahmen
 
 Greenfield-Design. Isoliere dich von den Festlegungen früherer Projekte — keine
 
@@ -14,7 +14,7 @@ unten verlangen ausdrücklich, dass du bekannte Systeme kennst und benennst.
 
 
 
-\## Zweck (verbindlich)
+## Zweck (verbindlich)
 
 Am Ende muss ein Außenstehender das Artefakt AUSFÜHREN und in unter einer Minute
 
@@ -30,7 +30,7 @@ Entwurf nicht fertig.
 
 
 
-\## Vorbemerkung zum Maßstab
+## Vorbemerkung zum Maßstab
 
 REDUZIERBARKEIT IST KEIN AUSSCHLUSSKRITERIUM. Jedes berechenbare System lässt
 
@@ -50,11 +50,11 @@ wurde.
 
 
 
-\### F1 — Der Erzeugungs-Test (primär, entscheidend)
+### F1 — Der Erzeugungs-Test (primär, entscheidend)
 
 
 
-\*\*Wahl von X (nicht verhandelbar):\*\* X ist die Kategorie, die ein Ingenieur beim
+**Wahl von X (nicht verhandelbar):** X ist die Kategorie, die ein Ingenieur beim
 
 ANSEHEN des fertigen Artefakts nennen würde — „ah, im Grunde ein X". Nicht die
 
@@ -66,19 +66,19 @@ Erkennbare gebunden, nicht an dein Ermessen. Nenne 2–3 solcher X.
 
 
 
-\*\*Das Gedankenexperiment, je X:\*\*
+**Das Gedankenexperiment, je X:**
 
-&#x20; Ein kompetenter Ingenieur bekommt NUR die Beschreibung X — sonst nichts von
+  Ein kompetenter Ingenieur bekommt NUR die Beschreibung X — sonst nichts von
 
-&#x20; deinem Entwurf. Baut er dieses Artefakt, oder etwas erkennbar anderes?
+  deinem Entwurf. Baut er dieses Artefakt, oder etwas erkennbar anderes?
 
 
 
-&#x20; - Er baut es      → GESCHEITERT. X erzeugt das Artefakt; die Prämisse war
+  - Er baut es      → GESCHEITERT. X erzeugt das Artefakt; die Prämisse war
 
-&#x20;                     überflüssig, sie hat nur nachträglich benannt.
+                      überflüssig, sie hat nur nachträglich benannt.
 
-&#x20; - Er baut anderes → benenne den KONKRETEN Zug, den X nicht hervorbringt.
+  - Er baut anderes → benenne den KONKRETEN Zug, den X nicht hervorbringt.
 
 
 
@@ -90,13 +90,13 @@ auf den Operationen retten nichts.
 
 
 
-\*\*Die Ableitungskette (der eigentliche Prüfpunkt):\*\*
+**Die Ableitungskette (der eigentliche Prüfpunkt):**
 
 Der Zug, den X nicht hervorbringt, muss als ERZWUNGEN ausgewiesen sein:
 
 
 
-&#x20;   Prämisse (aus Schritt 1)  →  erzwingt diesen Zug  →  Zug fehlt in X
+    Prämisse (aus Schritt 1)  →  erzwingt diesen Zug  →  Zug fehlt in X
 
 
 
@@ -118,7 +118,7 @@ meins", ist der Test gescheitert.
 
 
 
-\*\*Warum vorwärts statt rückwärts:\*\* Jedes Artefakt lässt sich nachträglich unter
+**Warum vorwärts statt rückwärts:** Jedes Artefakt lässt sich nachträglich unter
 
 eine Kategorie subsumieren — Einfangen geht immer. Erzeugen nicht. Nur die
 
@@ -126,7 +126,7 @@ Vorwärtsrichtung trägt Information.
 
 
 
-\### F2 — Der Anti-Gaming-Spiegel (Kreuz-Check zu F1)
+### F2 — Der Anti-Gaming-Spiegel (Kreuz-Check zu F1)
 
 
 
@@ -142,13 +142,13 @@ Oberklassen-Eigenschaft?
 
 
 
-&#x20; - Nur Oberklasse → durchgelassen.
+  - Nur Oberklasse → durchgelassen.
 
-&#x20; - Ein feineres X fängt das Überraschende ein → \*\*dein X in F1 war zu grob
+  - Ein feineres X fängt das Überraschende ein → **dein X in F1 war zu grob
 
-&#x20;   gewählt.\*\* Wiederhole F1 mit diesem erkennbar-näheren X. Fällt F1 dann,
+    gewählt.** Wiederhole F1 mit diesem erkennbar-näheren X. Fällt F1 dann,
 
-&#x20;   ist das Ergebnis „gescheitert" — nicht „Warnung".
+    ist das Ergebnis „gescheitert" — nicht „Warnung".
 
 
 
@@ -162,7 +162,7 @@ mit besserem X zurück in F1.
 
 
 
-\### F3 — Falsifizierer VOR dem Bauen
+### F3 — Falsifizierer VOR dem Bauen
 
 
 
@@ -186,7 +186,7 @@ passiert, wenn sie verletzt wird?
 
 
 
-\## Prozess
+## Prozess
 
 
 
@@ -196,13 +196,13 @@ Skizziere Familien aus MINDESTENS DREI verschiedenen Registern. Nicht vier
 
 Varianten derselben Idee. Zum Beispiel je eine aus:
 
-&#x20; - strukturell/logisch (Ressourcen, Linearität, Anerkennung)
+  - strukturell/logisch (Ressourcen, Linearität, Anerkennung)
 
-&#x20; - temporal/prozessual (Reihenfolge, Reife, Irreversibilität)
+  - temporal/prozessual (Reihenfolge, Reife, Irreversibilität)
 
-&#x20; - relational/sozial (Mehrparteien-Bedingungen, Verpflichtung)
+  - relational/sozial (Mehrparteien-Bedingungen, Verpflichtung)
 
-&#x20; - physikalisch/extern (Messung, Rauschen, reales Ereignis)
+  - physikalisch/extern (Messung, Rauschen, reales Ereignis)
 
 Pro Familie: eine Zeile Prämisse, eine Zeile welcher Zwang daraus folgt.
 
@@ -238,7 +238,7 @@ Sei bereit, deinen Favoriten zu verwerfen.
 
 SCHRITT 3 — Falsifikations-Skizze VOR den Dokumenten
 
-Für den stärksten Kandidaten: \~20 Zeilen Pseudocode für den kleinsten Aufbau,
+Für den stärksten Kandidaten: ~20 Zeilen Pseudocode für den kleinsten Aufbau,
 
 der die Claim BRECHEN würde, wenn sie brüchig ist. Mindestens einer davon muss
 
@@ -252,29 +252,29 @@ SCHRITT 4 — Commitment
 
 Erst jetzt CONCEPT.md + DESIGN.md:
 
-&#x20; - Nordstern und Zweck (was sieht der Ausführende, welche Eigenschaft zeigt es?)
+  - Nordstern und Zweck (was sieht der Ausführende, welche Eigenschaft zeigt es?)
 
-&#x20; - Konstitutive Eigenschaft (ein Satz)
+  - Konstitutive Eigenschaft (ein Satz)
 
-&#x20; - F1: je X das Gedankenexperiment UND die Ableitungskette Prämisse → Zug
+  - F1: je X das Gedankenexperiment UND die Ableitungskette Prämisse → Zug
 
-&#x20; - F2: Sieb-Ergebnis, inkl. ob F1 mit feinerem X wiederholt werden musste
+  - F2: Sieb-Ergebnis, inkl. ob F1 mit feinerem X wiederholt werden musste
 
-&#x20; - Falsifizierer + Falsifikations-Skizze
+  - Falsifizierer + Falsifikations-Skizze
 
-&#x20; - Ehrlichkeits-Grenze: was NICHT behauptet wird
+  - Ehrlichkeits-Grenze: was NICHT behauptet wird
 
-&#x20; - Mechanik als Skizze
+  - Mechanik als Skizze
 
-&#x20; - GLOSSAR: jeder tragende Begriff markiert als
+  - GLOSSAR: jeder tragende Begriff markiert als
 
-&#x20;       \[VERBINDLICH] — technisch definiert, darf in Beweisführung stehen
+        [VERBINDLICH] — technisch definiert, darf in Beweisführung stehen
 
-&#x20;       \[EVOKATIV]    — Prosa-Konnotation, NIE beweisführend
+        [EVOKATIV]    — Prosa-Konnotation, NIE beweisführend
 
-&#x20;   Ein Begriff, der beides sein will, ist die häufigste Stelle, an der sich
+    Ein Begriff, der beides sein will, ist die häufigste Stelle, an der sich
 
-&#x20;   philosophisches Gewicht ohne Argument einschleicht.
+    philosophisches Gewicht ohne Argument einschleicht.
 
 
 
@@ -282,7 +282,7 @@ SCHRITT 5 — Dann erst die Frage nach Code.
 
 
 
-\## Anti-Overclaim
+## Anti-Overclaim
 
 Verboten: „revolutionär" und Synonyme; Behauptungen über Bewusstsein, Geister
 
@@ -302,7 +302,7 @@ ungetesteten Idee unverdientes Gewicht.
 
 
 
-\## Gültige Ergebnisse
+## Gültige Ergebnisse
 
 Ein sauberes Negativergebnis („keine Familie besteht alle drei, hier ist
 
