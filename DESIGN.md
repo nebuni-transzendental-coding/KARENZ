@@ -2,7 +2,9 @@
 
 Executable specification. Rationale, filter results and glossary are in
 `CONCEPT.md`; this document is written so that someone can build the artifact
-from it without having read `CONCEPT.md`.
+from it without having read `CONCEPT.md`. Where it says "I" or "my", that is the
+canonical thread (Claude Opus 5) that wrote it — see the note at the top of
+`CONCEPT.md`.
 
 Four German words are kept throughout because they carry the thesis rather than
 the mechanics: **karenz** (the waiting period after which a claim arises — the
@@ -307,7 +309,7 @@ programme/  naiv.krz  optimiert.krz  mehr_muehe.krz  duplikat.krz
 ```
 python3 karenz.py demo            # §6, five lines, under a minute
 python3 karenz.py falsifiziere    # §8, six falsifiers
-python3 karenz.py beweise         # BEWEIS.md §4, invariants + negative control
+python3 karenz.py beweise         # BEWEIS.md §4, invariants I0-I5, negative control, sensitivity
 python3 karenz.py lauf programme/naiv.krz [--herzschlag[=K]] [--interning]
                                          [--karenz=const:K] [--zeige-ist-schritt]
                                          [--zweitprogramm=FILE]

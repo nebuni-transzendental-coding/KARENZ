@@ -1,13 +1,13 @@
 # KARENZ
 
 **Type:** research artifact · not an application
-**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · negative control 200/200 caught (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 2026-09-05)
+**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 2026-10-08)
 **Runs:** `python3 karenz.py demo` — no dependencies, standard library only, Python 3.12
 **Not included:** Turing completeness, concurrency, time, security/access control, novelty claim
 
 [![test](https://github.com/nebuni-transzendental-coding/KARENZ/actions/workflows/test.yml/badge.svg)](https://github.com/nebuni-transzendental-coding/KARENZ/actions/workflows/test.yml)
 
-This repository claims nothing about `reife` in the sense of product quality. The
+This repository claims nothing about maturity in the sense of product quality. The
 premise is a deliberate stipulation, chosen because it forces a move no engineer
 would make for expediency.
 
@@ -22,7 +22,8 @@ claim arises — here the reading threshold), **reife** (ripeness — the counte
 foreign steps), **kegel** (the dependency cone), and **unreif**, which the program
 prints for a value that is not yet readable. A fifth, **ballast**, is the same word
 in English. The three nouns stay German as nouns; in compounds the English gloss is
-used — *cone-disjoint*, *cone-foreign*.
+used — *cone-disjoint*, *cone-foreign*. The command names and program files are German
+too, and glossed where they appear (*Getting started*).
 
 ```
 $ python3 karenz.py demo
@@ -41,9 +42,11 @@ Five lines, one call, under a minute. Two things about it are unexpected:
   computation, the same result, only the ballast is missing.
 * **D2 against D3.** A hundred extra steps, all of them working *on the value
   itself*, do not make it more readable but strictly less readable. Effort on the
-  target is antimonotone. That is exactly what separates KARENZ from every
-  proof-of-work, quota and scheduler gate, in which more work always brings the
-  target closer.
+  target is antimonotone. That is exactly what separates KARENZ from
+  ~~every proof-of-work, quota and scheduler gate~~ proof-of-work and quota, in
+  which more work always brings the target closer. *Correction (2026-10-08): a
+  feedback-queue scheduler does push a process back for its own work, and gets
+  D1 against D2 backwards instead; see Related work.*
 
 D4 and D5 are not successes but the two shipped places where the claim does not
 hold. They deliberately stand in the same output as the three load-bearing lines.
@@ -73,7 +76,13 @@ setup — three filters F1 (generation test), F2 (anti-gaming mirror), F3
 [`process/ENTWICKLUNGSPROMPT.md`](process/ENTWICKLUNGSPROMPT.md).
 
 All that is claimed is the result of these filters: **a generative constraint
-that would not have arisen from expediency.** Nothing more.
+that would not have arisen from expediency.** Nothing more. The filters are stated
+in English in [`FILTERS.md`](FILTERS.md).
+
+**What came out, in one line:** of the three artifacts, KARENZ is the one where a
+premise produced a mechanism that none of the obvious comparisons predicts — and it
+holds only in a closed, single-program world, which the demo shows in the same
+output.
 
 ---
 
@@ -84,9 +93,10 @@ On Windows the interpreter is called `py`, not `python3`.
 
 ```bash
 python3 karenz.py demo            # the five demo lines above
-python3 karenz.py falsifiziere    # the six falsifiers T1–T6
-python3 karenz.py beweise         # 2000 random programs + negative control
-python3 karenz.py lauf programme/naiv.krz
+python3 karenz.py falsifiziere    # "falsify!" - the six falsifiers T1-T6
+python3 karenz.py beweise         # "prove!" - checks the invariants of the hand proof
+                                  #   in BEWEIS.md on 2000 random programs; not a proof
+python3 karenz.py lauf programme/naiv.krz   # "run" one program
 ```
 
 The switches (`--herzschlag`, `--interning`, `--karenz=const:K`,
@@ -98,14 +108,14 @@ are the attacks, not the controls.
 
 ## Maturity
 
-All numbers below come from runs on **2026-09-05** on Python 3.12.8, against the
+All numbers below come from runs on **2026-10-08** on Python 3.12.8, against the
 state of the repository described here.
 
 | Command | Result |
 |---|---|
 | `python3 karenz.py demo` | 5 demo lines, character for character identical with the transcript in `DESIGN.md` §6 |
 | `python3 karenz.py falsifiziere` | **6 of 6** expectations confirmed (T1–T6) |
-| `python3 karenz.py beweise` | 2000 random programs of 15 instructions, 6860 readings of which 2582 succeeded, **0 invariant violations**; negative control: 200 runs under a deliberately violated invariant, **200 of 200** caught by the checker |
+| `python3 karenz.py beweise` | 2000 random programs of 15 instructions, 6860 readings of which 2582 succeeded, **0 invariant violations** (I0–I5); negative control: 200 runs under a substrate that violates I2, **200 of 200** caught; sensitivity: each invariant broken on purpose in recorded runs, caught **I0 199/199 · I1 200/200 · I2 200/200 · I3 200/200 · I4 197/197 · I5 198/198** |
 
 The random run is reproducible via a fixed seed.
 
@@ -117,6 +127,12 @@ and is not mechanised.
 proves nothing. That is why `beweise` additionally runs 200 runs under a
 deliberately violated invariant and reports failure if the checker does *not* see
 it in all 200 cases. This lesson is borrowed — see below.
+
+**And why it was not enough (2026-10-08):** that control broke one invariant of five,
+the shallowest, and the checker took its kegels from the substrate it was checking. A
+checker blind to I1 printed the same green lines. Now every kegel is recomputed from
+the argument trace (I0), and each invariant is broken on purpose and has to be named;
+a checker with I1 removed now fails. Details in [`BEWEIS.md`](BEWEIS.md) §4.
 
 ---
 
@@ -161,8 +177,8 @@ The two arrived at opposite results:
 
 | Thread | Result |
 |---|---|
-| GLM 5.1 | **Negative result** — no family of premises passes all three filters |
-| Opus (this one) | **One survivor** — F1 and F2 hold, F3 breaks at two named places |
+| GLM 5.1 (Zhipu AI) | **Negative result** — no family of premises passes all three filters |
+| Claude Opus 5 (Anthropic) — this one | **One survivor** — F1 and F2 hold, F3 breaks at two named places |
 
 Afterwards the two threads reviewed each other. Both reviews are included
 unchanged, including the critical one about this thread:
@@ -212,10 +228,54 @@ where KARENZ cites ANANKE are in [`BEWEIS.md`](BEWEIS.md) §2 and §4.
 
 ---
 
+## Related work
+
+- **Proof-of-work and time-lock puzzles** spend computation *on* the target and
+  get closer with every step — the comparison KARENZ is built against (X_a in
+  `CONCEPT.md` §4).
+- **Multilevel feedback queues with aging** (CTSS, Corbató et al., 1962) are the
+  closest relative: a process is pushed back for its own work and moved forward
+  while others run. They account per process, so a program's ballast counts
+  against it; KARENZ accounts per value, and the same ballast pays. A scheduler
+  gets D3 right and D1/D2 backwards, proof-of-work the reverse (X_d in
+  `CONCEPT.md` §4–5, added 2026-10-08).
+- **Taint and information-flow tracking** propagate dependency sets as KARENZ does
+  with kegels, but only to forbid flows, never to credit them (X_c).
+- **Esoteric programming languages** — see Daniel Temkin, *Forty-Four Esolangs*
+  (MIT Press, 2025) — are where a reader may place this first. The task statement
+  draws the line itself: a move that does not follow from the premise is "mere
+  quirkiness — a quirky esolang" ([`FILTERS.md`](FILTERS.md), F1). Whether KARENZ
+  stays on the right side of that line is what F1–F3 are there to decide.
+
+---
+
+## How this was made
+
+The task statement in [`process/`](process/) is Jonas Landeck's. Two AI models worked
+it in isolation: Claude Opus 5 (Anthropic) produced the canonical thread — premise,
+design, hand proof and code — and GLM 5.1 (Zhipu AI) the counter-thread kept in
+`process/`. The cross-reviews were written by the models. Every commit carries a
+`Co-Authored-By` line naming the Claude model involved. The decisions are Jonas
+Landeck's: which thread to keep and why, which claims to correct, and what to
+publish. The status line at the top is a measured run, with its command and date.
+
+---
+
+## Refute this
+
+Six falsifiers ship with the code, and the demo prints the two places where the
+claim does not hold. If you find another — a program, a host behaviour or a
+configuration under which a
+value becomes readable without cone-foreign work, or a reduction that predicts D1,
+D2 and D3 together — please open an issue.
+
+---
+
 ## Documents
 
 | | |
 |---|---|
+| [FILTERS.md](FILTERS.md) | The three filters F1–F3 in English — the criteria all three artifacts are measured by |
 | [CONCEPT.md](CONCEPT.md) | North star, constitutive property, F1/F2/F3, honesty boundary, glossary |
 | [DESIGN.md](DESIGN.md) | State model, step rule, instruction set, host contract, rejected families of premises |
 | [BEWEIS.md](BEWEIS.md) | The bounding theorem — theorems 1–5, corollary, machine cross-check, reach |

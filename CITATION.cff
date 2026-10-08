@@ -15,8 +15,12 @@ abstract: >-
   Comes with a hand proof of the bounding theorem, six falsifiers whose
   expectations are fixed before measurement, and a randomised check carrying a
   negative control - a deliberately violated invariant the checker must catch -
-  because a suite that cannot turn red proves nothing. Deliberately narrow: no
+  because a suite that cannot turn red proves nothing - and, since 2026-10-08,
+  a sensitivity check that breaks each of its six invariants on purpose, after
+  the first control turned out to cover only one. Deliberately narrow: no
   Turing completeness, no concurrency, no security properties, no novelty claim.
+  Produced by an AI model (Claude Opus 5) working to the author's task statement,
+  beside a counter-thread by GLM 5.1; see the README, "How this was made".
 keywords:
   - research-artifact
   - substrate

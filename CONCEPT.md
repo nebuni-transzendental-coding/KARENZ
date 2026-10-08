@@ -1,5 +1,11 @@
 # KARENZ — Concept
 
+> **Whose voice this is.** This document is the canonical thread's own write-up of the
+> task in [`process/ENTWICKLUNGSPROMPT.md`](process/ENTWICKLUNGSPROMPT.md) (English
+> translation of its filters: [`FILTERS.md`](FILTERS.md)). Where it says "I", that is the
+> thread — Claude Opus 5, working to Jonas Landeck's task statement — not a person. See
+> the README, *How this was made*. Additions after the thread's work are dated.
+
 A substrate in which readability is paid for exclusively with work that
 contributes nothing to the value being read.
 
@@ -42,8 +48,12 @@ One call, under a minute, five lines.
 * D2 against D3: a hundred extra steps, all of them working *on the value
   itself*, do not make it more readable but strictly less readable — the karenz
   grows, the reife does not. **Effort on the target is antimonotone.** That is
-  exactly what separates KARENZ from every proof-of-work, quota and scheduler
-  gate, in which more work always brings the target closer.
+  exactly what separates KARENZ from ~~every proof-of-work, quota and scheduler
+  gate~~ proof-of-work and quota, in which more work always brings the target
+  closer.
+  *Correction (2026-10-08): not every scheduler. A multilevel feedback queue
+  pushes a process back for its own work too — X_d in §4–5 shows where it
+  nevertheless parts from KARENZ.*
 * D4 and D5 are the two falsifiers I ship myself (section 6).
 
 ---
@@ -83,14 +93,21 @@ What a competent engineer would say on **looking at** the finished artifact
 A fourth candidate, generational GC promotion ("an object ripens by *others*
 allocating"), is conceptually close and is treated along with the rest in 4.3.
 
+* **X_d — "Basically a multilevel feedback queue with aging."** *(added 2026-10-08,
+  after an external review named it; the thread had not considered it)* A
+  scheduler in which a process that uses the processor is moved down and a waiting
+  process is moved up while others run — feedback queues go back to CTSS (Corbató
+  et al., 1962), aging is the standard remedy against starvation.
+
 ### 4.2 The thought experiment, per X
 
-| X | What the engineer builds | Does he build this artifact? |
+| X | What the engineer builds | Do they build this artifact? |
 |---|---|---|
-| **X_a** PoW gate | Compute N hashes before the output, then release. The work is **dedicated** to the target (the nonce commits to the block). | **No.** For him, work on the target is precisely what releases. In KARENZ it is the one thing that does *not* release. Sign reversed. |
-| **X_b** Quota | Global counter; after k steps (or t seconds) reading is allowed. | **No.** A global counter knows no "relative to which value". D2 and D3 would be indistinguishable to him: both have taken steps. |
+| **X_a** PoW gate | Compute N hashes before the output, then release. The work is **dedicated** to the target (the nonce commits to the block). | **No.** For them, work on the target is precisely what releases. In KARENZ it is the one thing that does *not* release. Sign reversed. |
+| **X_b** Quota | Global counter; after k steps (or t seconds) reading is allowed. | **No.** A global counter knows no "relative to which value". D2 and D3 would be indistinguishable to them: both have taken steps. |
 | **X_c** IFC/taint | Propagate labels/cones, **forbid** illegal flows. | **No.** IFC uses cones as a criterion for prohibition and **never credits**. No IFC system rewards a value for something unrelated having been computed elsewhere. |
 | GC promotion | Object is promoted after surviving collections. | **No.** Promotion is invisible to the program and never blocks a read. |
+| **X_d** MLFQ + aging | Per-process priority: one's own processor time lowers it, waiting while others run raises it. | **No — but this is the closest X.** It has both signs: one's own work costs, foreign progress credits. What it lacks is the referent. It accounts **per process**, so the ballast of `naiv.krz` is the program's own time and pushes it back; KARENZ accounts **per value**, and the same ballast is cone-foreign to `p` and pays. The dependency cone deciding what counts as one's own work is the move X_d does not produce. |
 
 ### 4.3 The derivation chain
 
@@ -113,6 +130,8 @@ MOVE: a reife counter per value, fed exclusively by cone-disjoint steps,
  |
  v
 MISSING IN X_a/X_b/X_c: all three keep global counters that are MONOTONE in work.
+MISSING IN X_d:        its counter is antimonotone in one's own work, but it is kept
+                       per process; nothing decides "own" by dependency.
 ```
 
 **Self-criticism of the first arrow.** (i) and (ii) are forced: without
@@ -135,8 +154,10 @@ freedom remain, and all three are choices, not consequences:
   size or by computational cost would be equally admissible.
 * **Threshold formula.** `karenz = |kegel|`, see (iii) above.
 
-Roughly estimated, four fifths of the mechanism are forced and one fifth is
-chosen. The F1 move — the combination *per value · credited cone-disjointly ·
+~~Roughly estimated, four fifths of the mechanism are forced and one fifth is
+chosen.~~ *Correction (2026-10-08): a proportion with nothing counted behind it.
+What can be said is the list itself — the move is forced, the three degrees of
+freedom above are chosen.* The F1 move — the combination *per value · credited cone-disjointly ·
 one's own work does not pay* — lies entirely in the forced part; the three
 degrees of freedom concern its calibration, not its identity.
 
@@ -166,7 +187,16 @@ it more silent"?
   counts only if it has nothing to do with the block" — that already contains my
   move and is inadmissible as an X under the rules.
 
-**Sieve result: passed, after one repetition of F1 with the finer X_a.**
+* **X_d (MLFQ with aging), added 2026-10-08,** is the mirror image of X_a. It
+  predicts D3 — more work on one's own account pushes one back — and predicts the
+  **opposite** for D1 against D2: removing the ballast cuts the program's own
+  consumption and would bring it *closer*. PoW gets D1/D2 right and D3 wrong; MLFQ
+  gets D3 right and D1/D2 wrong. Neither predicts both. An X that did would read
+  "credit only work outside the value's dependencies and charge work inside them",
+  which is the move itself.
+
+**Sieve result: passed, after one repetition of F1 with the finer X_a** — and,
+on 2026-10-08, a second repetition with X_d, with the same result.
 
 ---
 
