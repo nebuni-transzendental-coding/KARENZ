@@ -95,9 +95,10 @@ creation.*
 `max kegel(a) ≤ id(a) < id(t)`, hence `id(t) ∉ kegel(a)`. Therefore
 `|kegel(t)| ≥ |kegel(a)| + 1`. ∎
 
-That is the sign reversal against PoW, quota and scheduler, as a theorem:
+That is the sign reversal against PoW and quota, as a theorem:
 **every continuation of a value is more expensive than the value itself and
-starts at zero.**
+starts at zero.** (A feedback-queue scheduler shares this sign; where it parts
+from KARENZ is in `CONCEPT.md` §4–5.)
 
 ### Theorem 3 — chain growth
 
@@ -166,19 +167,21 @@ constitutive property is formulated over **kegel** and not over **usefulness**:
 
 ## 4. Machine cross-check
 
-`python3 karenz.py beweise` checks five invariants on random runs. The counters
-are **recomputed independently** in the process (`_foreign_count`), not read off
-from the incremental values.
+`python3 karenz.py beweise` checks six invariants on random runs. The kegels are
+**recomputed independently** from the argument trace (`_kegel_recount`), and the
+counters are recounted on those (`_foreign_count`) — neither is read off from the
+values the substrate stored.
 
 | Invariant | checks | Theorem |
 |---|---|---|
+| I0 | stored `kegel(z)` = the kegel the argument trace determines | frame |
 | I1 | `reife(z)` = number of cone-foreign steps after `z` | 1, 2 |
 | I2 | `karenz(z) = \|kegel(z)\|` | frame |
 | I3 | every argument has a strictly smaller kegel | 2 |
 | I4 | read gate = (independently recounted foreign work ≥ karenz) | 4 |
 | I5 | successful read ⇒ ≥ `2·karenz` steps | 4.1 |
 
-Measured (seed `20260809`):
+Measured (seed `20260809`, 2026-10-08):
 
 ```
 Main run    : 2000 random programs of 15 instructions
@@ -186,6 +189,8 @@ Main run    : 2000 random programs of 15 instructions
               invariant violations: 0
 Control run : 200 runs under --karenz=const:1 (violates I2 deliberately)
               caught by the checker: 200
+Sensitivity : each invariant broken on purpose in recorded runs
+              I0 199/199   I1 200/200   I2 200/200   I3 200/200   I4 197/197   I5 198/198
 ```
 
 **The negative control is the point.** A green suite that cannot turn red proves
@@ -193,6 +198,23 @@ nothing — that is the lesson from ANANKE's `peer === self` break, where 7/7 we
 green and the main claim was wrong all the same. That is why `beweise` runs an
 additional 200 runs under a deliberately violated invariant and reports failure
 if the checker does **not** see it in all 200 cases.
+
+> **Correction (2026-10-08) — the control covered one invariant of five.**
+> `--karenz=const:1` breaks I2, the shallowest invariant, the one that restates the
+> rule `karenz = |kegel|` almost word for word. Whether the checker could see a wrong
+> reife counter (I1), a wrong read gate (I4) or a wrong kegel at all was never shown —
+> and the kegel was taken from the substrate itself, so a wrong one would have passed
+> every invariant counted against it. A checker blind to I1 printed the same green
+> lines as this one.
+>
+> Repaired in two steps. **I0** recomputes every kegel from the argument trace, and
+> I1/I4 now count against that recount. The **sensitivity** line breaks each invariant
+> on purpose in recorded runs (`_break`) and requires the checker to name exactly that
+> one; the denominator is the number of runs that offer something to break (a run
+> without a reading has no read gate to falsify). Checked in the other direction too: a
+> checker with I1 removed yields `I1 0/200` and `FAILURE`. This is ANANKE's lesson and
+> PhiloScript's "one container" lesson once more, inside the very place that cited them:
+> *a control that breaks one invariant backs one invariant.*
 
 ---
 
@@ -221,3 +243,6 @@ Further not delivered:
 - **No statement about concurrency.** A run is a sequence, not a partial order.
 - **The cross-check checks invariants, not theorems.** It can refute the
   theorems, not establish them. It has not done so in 2000 runs.
+- **The checker trusts the trace.** I0 recomputes kegels from the argument lists
+  the substrate recorded. A substrate that recorded wrong arguments would not be
+  caught; the check is independent of the stored state, not of the recording.

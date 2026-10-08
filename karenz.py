@@ -327,13 +327,27 @@ def falsifiziere():
 # BEWEIS.md -- machine cross-check of the bounding theorem
 # --------------------------------------------------------------------------
 
-def _foreign_count(world, cid, upto):
+def _kegel_recount(world):
+    """Independent recount of every kegel from the argument trace alone
+    (BEWEIS.md par. 1). Does NOT read the stored kegel sets -- otherwise a wrong
+    kegel would pass every invariant that is counted against it."""
+    k = []
+    for c in world.cells:
+        s = {c.id}
+        for a in c.args:
+            s |= k[a]
+        k.append(frozenset(s))
+    return k
+
+
+def _foreign_count(k, cid, upto):
     """Independent recount: steps after z (exclusive up to 'upto') that are
-    cone-foreign to z. Does NOT use the incremental counters."""
-    kz = world.cells[cid].kegel
+    cone-foreign to z, on the recounted kegels. Does NOT use the incremental
+    counters."""
+    kz = k[cid]
     n = 0
-    for t in world.cells[cid + 1:upto]:
-        if not (t.kegel & kz):
+    for kt in k[cid + 1:upto]:
+        if not (kt & kz):
             n += 1
     return n
 
@@ -342,11 +356,16 @@ def check_invariants(world):
     """Returns the list of violated invariants (empty = everything holds)."""
     v = []
     n = len(world.cells)
+    k = _kegel_recount(world)
 
     for z in world.cells:
+        # I0 -- frame: the stored kegel is the one the argument trace determines.
+        if z.kegel != k[z.id]:
+            v.append(("I0", z.id, len(z.kegel), len(k[z.id])))
         # I1 -- theorems 1+2: reife(z) counts exactly the cone-foreign steps after z.
-        if z.reife != _foreign_count(world, z.id, n):
-            v.append(("I1", z.id, z.reife, _foreign_count(world, z.id, n)))
+        foreign = _foreign_count(k, z.id, n)
+        if z.reife != foreign:
+            v.append(("I1", z.id, z.reife, foreign))
         # I2 -- karenz(z) = |kegel(z)|
         if z.karenz != len(z.kegel):
             v.append(("I2", z.id, z.karenz, len(z.kegel)))
@@ -356,7 +375,7 @@ def check_invariants(world):
                 v.append(("I3", z.id, a, len(world.cells[a].kegel), len(z.kegel)))
 
     for (cid, reife, karenz, n_at_read, success) in world.log:
-        foreign = _foreign_count(world, cid, n_at_read)
+        foreign = _foreign_count(k, cid, n_at_read)
         # I4 -- theorem 4: the read gate hangs on the independently recounted foreign work
         if success != (foreign >= karenz):
             v.append(("I4", cid, success, foreign, karenz))
@@ -387,6 +406,38 @@ def _random_program(rng, length):
         else:
             instrs.append(("zeige", rng.choice(names)))
     return instrs
+
+
+def _break(world, which, rng):
+    """Breaks the named invariant in a recorded run, in place, so that the
+    checker has something to find. Returns False if the run offers nothing to
+    break it on (no computed cell, or no reading)."""
+    cells = world.cells
+    built = [c for c in cells if c.args]
+    if which == "I0":                      # a kegel that forgot its ancestors
+        if not built:
+            return False
+        c = rng.choice(built)
+        c.kegel = frozenset([c.id])
+    elif which == "I1":                    # one foreign step too many credited
+        rng.choice(cells).reife += 1
+    elif which == "I2":                    # a threshold off by one
+        rng.choice(cells).karenz += 1
+    elif which == "I3":                    # a kegel no larger than its argument's
+        if not built:
+            return False
+        c = rng.choice(built)
+        c.kegel = cells[c.args[0]].kegel
+    elif which in ("I4", "I5"):
+        if not world.log:
+            return False
+        i = rng.randrange(len(world.log))
+        cid, reife, karenz, n_at_read, success = world.log[i]
+        if which == "I4":                  # the read gate answering wrongly
+            world.log[i] = (cid, reife, karenz, n_at_read, not success)
+        else:                              # a read that succeeded too early
+            world.log[i] = (cid, reife, karenz, 2 * karenz - 1, True)
+    return True
 
 
 def beweise(runs=2000, length=15, seed=20260809):
@@ -421,10 +472,32 @@ def beweise(runs=2000, length=15, seed=20260809):
     print("Control run : %d runs under --karenz=const:1 (violates I2 deliberately)" % controls)
     print("              caught by the checker: %d" % caught)
 
-    ok = (violated == 0 and caught == controls)
+    # Sensitivity: the control above breaks one invariant, through the substrate.
+    # That shows the checker can see I2 -- and nothing about the other five. Here
+    # each invariant is broken on purpose in recorded runs, and the checker has to
+    # name exactly that one. A check that cannot fire proves nothing.
+    rng3 = random.Random(seed + 2)
+    sensitivity = []
+    for inv in ("I0", "I1", "I2", "I3", "I4", "I5"):
+        applicable = hit = 0
+        for _ in range(controls):
+            world = World()
+            lauf(world, _random_program(rng3, length))
+            if not _break(world, inv, rng3):
+                continue
+            applicable += 1
+            if any(x[0] == inv for x in check_invariants(world)):
+                hit += 1
+        sensitivity.append((inv, hit, applicable))
+
+    print("Sensitivity : each invariant broken on purpose in recorded runs")
+    print("              " + "   ".join("%s %d/%d" % t for t in sensitivity))
+
+    ok = (violated == 0 and caught == controls and
+          all(a > 0 and h == a for (_, h, a) in sensitivity))
     print("")
     if ok:
-        print("Invariants I1-I5 hold; the checker fires on a deliberate break.")
+        print("Invariants I0-I5 hold; the checker fires on a deliberate break of each.")
         print("That is a cross-check of the bounding theorem in BEWEIS.md, not a proof.")
     else:
         print("FAILURE -- see BEWEIS.md, Reach.")
