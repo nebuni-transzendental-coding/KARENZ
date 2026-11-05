@@ -246,6 +246,12 @@ where KARENZ cites ANANKE are in [`BEWEIS.md`](BEWEIS.md) §2 and §4.
   draws the line itself: a move that does not follow from the premise is "mere
   quirkiness — a quirky esolang" ([`FILTERS.md`](FILTERS.md), F1). Whether KARENZ
   stays on the right side of that line is what F1–F3 are there to decide.
+- **Mutation testing** (DeMillo, Lipton and Sayward, "Hints on Test Data Selection",
+  *IEEE Computer* 11(4), 1978) is the name for what `beweise` does in its sensitivity run:
+  break each invariant on purpose and require the checker to catch it. That is mutation
+  analysis applied to the checker. The negative control is borrowed from ANANKE's failure
+  (*Placement*), but the idea itself is older than all three artifacts. *(Added
+  2026-11-05.)*
 
 ---
 
