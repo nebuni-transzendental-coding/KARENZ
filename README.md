@@ -1,7 +1,7 @@
 # KARENZ
 
 **Type:** research artifact · not an application
-**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 2026-10-08)
+**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 2026-11-30)
 **Runs:** `python3 karenz.py demo` — no dependencies, standard library only, Python 3.12
 **Not included:** Turing completeness, concurrency, time, security/access control, novelty claim
 
@@ -49,7 +49,8 @@ Five lines, one call, under a minute. Two things about it are unexpected:
   D1 against D2 backwards instead; see Related work.*
 
 D4 and D5 are not successes but the two shipped places where the claim does not
-hold. They deliberately stand in the same output as the three load-bearing lines.
+hold. The bracketed tags name the falsifier sections in [`CONCEPT.md`](CONCEPT.md):
+§6.1 (duplicate attack) and §6.4 (heartbeat). They deliberately stand in the same output as the three load-bearing lines.
 
 The constitutive property in one sentence:
 
@@ -80,7 +81,8 @@ that would not have arisen from expediency.** Nothing more. The filters are stat
 in English in [`FILTERS.md`](FILTERS.md).
 
 **What came out, in one line:** of the three artifacts, KARENZ is the one where a
-premise produced a mechanism that none of the obvious comparisons predicts — and it
+premise produced a mechanism that none of the comparisons examined here (Related work,
+`CONCEPT.md` §4) predicts — and it
 holds only in a closed, single-program world, which the demo shows in the same
 output.
 
@@ -99,6 +101,18 @@ python3 karenz.py beweise         # "prove!" - checks the invariants of the hand
 python3 karenz.py lauf programme/naiv.krz   # "run" one program
 ```
 
+German names in the code and the files, and what they mean:
+
+| Name | Meaning |
+|---|---|
+| `demo`, `falsifiziere`, `beweise`, `lauf` | commands: demo, *falsify*, *prove* (a cross-check, see below), *run* |
+| `zeige <name>` | instruction *show*: prints the value if it is readable, otherwise `unreif` — not a step |
+| `stand <name>` | instruction *state*: prints reife, karenz and the size of the kegel — not a step |
+| `wiederhole <n>: <instr>` | instruction *repeat*: n copies of the instruction, purely syntactic |
+| `--herzschlag`, `--zweitprogramm`, `--interning`, `--karenz=const:K`, `--zeige-ist-schritt` | switches: *heartbeat*, *second program*, interning, fixed karenz, *show-is-a-step* |
+| `programme/*.krz` | example *programs*: `naiv` (naive), `optimiert` (optimised), `mehr_muehe` (more effort), `duplikat` (duplicate), `lesen_lesen` (read, read), `zweit` (second tenant) |
+| `pruefe_doku.py` | *check docs*: verifies that every quoted output in the documents matches a fresh run |
+
 The switches (`--herzschlag`, `--interning`, `--karenz=const:K`,
 `--zweitprogramm=FILE`, `--zeige-ist-schritt`) are not conveniences. Each one
 deliberately violates a guarantee of the host contract from `DESIGN.md` §5 — they
@@ -106,9 +120,9 @@ are the attacks, not the controls.
 
 ---
 
-## Maturity
+## What has been run
 
-All numbers below come from runs on **2026-10-08** on Python 3.12.8, against the
+All numbers below come from runs on **2026-11-30** (first recorded 2026-10-08, unchanged) on Python 3.12.8, against the
 state of the repository described here.
 
 | Command | Result |
@@ -121,7 +135,9 @@ The random run is reproducible via a fixed seed.
 
 **What this is not:** `beweise` is a machine cross-check of the bounding theorem
 in [`BEWEIS.md`](BEWEIS.md), not a proof. The proof itself is carried out by hand
-and is not mechanised.
+and is not mechanised. Nor is the theorem deep: it stays close to the reading rule
+itself, and some of the invariants the checker tests re-implement that rule. What it adds is
+that the bound is tight and that D4 follows from it.
 
 **Why the negative control is the point:** a green suite that cannot turn red
 proves nothing. That is why `beweise` additionally runs 200 runs under a
@@ -201,8 +217,8 @@ taste:
    that `beweise` here sets its negative control.
 
 **Why GLM stays in the repository anyway:** a negative result produced by an
-independent worker on the same task is the only available evidence that the
-filters sift anything at all — that they are not built so that every candidate
+independent worker on the same task is one piece of evidence — a single sample, and
+the cross-review calls GLM's rejection premature — that the filters sift anything at all — that they are not built so that every candidate
 gets through. The documented chain of selection is part of the evidence, not
 waste.
 
@@ -223,8 +239,8 @@ failure: ANANKE's `peer === self` break was wrong while the test suite was fully
 green, because the suite checked only the instruction set and never the wiring.
 Two things follow from that here — the falsifiers attack the **embedding**, not
 just programs (T3, T4, T5), and `beweise` carries a **negative control** that
-*must* fire for the green main run to establish anything at all. The two places
-where KARENZ cites ANANKE are in [`BEWEIS.md`](BEWEIS.md) §2 and §4.
+*must* fire for the green main run to establish anything at all. KARENZ cites ANANKE
+in [`BEWEIS.md`](BEWEIS.md) §2 and §4 and in [`FILTERS.md`](FILTERS.md).
 
 ---
 
@@ -247,9 +263,10 @@ where KARENZ cites ANANKE are in [`BEWEIS.md`](BEWEIS.md) §2 and §4.
   quirkiness — a quirky esolang" ([`FILTERS.md`](FILTERS.md), F1). Whether KARENZ
   stays on the right side of that line is what F1–F3 are there to decide.
 - **Mutation testing** (DeMillo, Lipton and Sayward, "Hints on Test Data Selection",
-  *IEEE Computer* 11(4), 1978) is the name for what `beweise` does in its sensitivity run:
-  break each invariant on purpose and require the checker to catch it. That is mutation
-  analysis applied to the checker. The negative control is borrowed from ANANKE's failure
+  *IEEE Computer* 11(4), 1978) is the closest established name for what `beweise` does in its sensitivity run:
+  break each invariant on purpose and require the checker to catch it. Strictly it is fault
+  injection into recorded runs rather than mutation of code, but the logic is the same: a
+  check that is never shown to fail on a planted fault establishes nothing. The negative control is borrowed from ANANKE's failure
   (*Placement*), but the idea itself is older than all three artifacts. *(Added
   2026-11-05.)*
 
@@ -258,7 +275,7 @@ where KARENZ cites ANANKE are in [`BEWEIS.md`](BEWEIS.md) §2 and §4.
 ## How this was made
 
 The task statement in [`process/`](process/) is Jonas Landeck's. Two AI models worked
-it in isolation: Claude Opus 5 (Anthropic) produced the canonical thread — premise,
+it in isolation: Claude Opus 5 and later 5.5 (Anthropic) produced the canonical thread — premise,
 design, hand proof and code — and GLM 5.1 (Zhipu AI) the counter-thread kept in
 `process/`. The cross-reviews were written by the models. Every commit carries a
 `Co-Authored-By` line naming the Claude model involved. The decisions are Jonas

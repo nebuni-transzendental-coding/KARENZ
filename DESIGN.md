@@ -325,8 +325,10 @@ same time that this bound is tight and that it can be settled by **recomputing**
 **Acceptance criterion met.** `demo` prints the table from §6 character for
 character; `falsifiziere` confirms all six expectations from §8 — including T1
 and T3/T4, which narrow the claim. All six expectations were fixed before
-building and were not adjusted afterwards to fit what was observed; the only
-corrections concerned T2 (the original wording "no value ever becomes readable"
+building. ~~and were not adjusted afterwards to fit what was observed; the only
+corrections concerned~~ Two were corrected afterwards, and both corrections are stated
+here *(Correction 2026-11-30: the struck wording said "not adjusted" and then listed two
+adjustments)*: T2 (the original wording "no value ever becomes readable"
 was too strong — interning collapses only kegel with *equal* literals) and the
 rate `K` of the heartbeat, which the specification had not quantified.
 

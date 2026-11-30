@@ -13,7 +13,7 @@ abstract: >-
   dependency cone: effort spent on the value itself raises its reading threshold
   instead of lowering it, which is antimonotone to proof-of-work and to quota.
   Comes with a hand proof of the bounding theorem, six falsifiers whose
-  expectations are fixed before measurement, and a randomised check carrying a
+  expectations were fixed before building (two later corrected, see DESIGN.md), and a randomised check carrying a
   negative control - a deliberately violated invariant the checker must catch -
   because a suite that cannot turn red proves nothing - and, since 2026-10-08,
   a sensitivity check that breaks each of its six invariants on purpose, after
