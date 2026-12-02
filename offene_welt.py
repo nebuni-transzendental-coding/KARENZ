@@ -5,7 +5,8 @@ offene_welt.py -- "open world". Runs the predictions V1, V2 and V4 in OPEN_WORLD
 
     python3 offene_welt.py
 
-Leaves karenz.py untouched; imports it. M (attribution) lives only here:
+Leaves karenz.py untouched; imports it. Importable: the lab imports
+ZurechnungsWelt and lauf from here. M (attribution) lives only here:
 a step ripens only cells of the same program; host steps ripen nothing.
 """
 
@@ -90,71 +91,6 @@ def check(name, ok, detail):
     print("")
 
 
-# ---- V1 -- heartbeat without M ---------------------------------------------
-rows, ok = [], True
-for K in range(6):
-    d1, d2, d3 = (run(p, m=False, herzschlag=K)[0] for p in DEMO[:3])
-    rows.append("K=%d  D1 %-30s D2 %-30s D3 %s" % (K, d1, d2, d3))
-    ok &= (d1 == "42") and ((d2 == "42") == (K >= 3)) and d3.startswith("unreif")
-check("V1  heartbeat without M: D1 always, D2 from K>=3, D3 never (K<=5)", ok, rows)
-
-# ---- V2 -- duplicate without M ---------------------------------------------
-rows, ok = [], True
-for K in range(4):
-    p, q = run("duplikat.krz", m=False, herzschlag=K)
-    rows.append("K=%d  p %-30s q %s" % (K, p, q))
-    ok &= (p == "42") and ((q == "42") == (K >= 2))
-check("V2  duplicate without M: the asymmetry ends at K=2", ok, rows)
-
-# ---- V4 (i) -- M is inert in the closed world ------------------------------
-same = all(run(p, m=True) == run(p, m=False) for p in DEMO)
-check("V4i demo programs, closed world: identical under M", same,
-      ["%-16s %s" % (p, run(p, m=True)) for p in DEMO])
-
-rng = random.Random(20260809)
-progs = [k._random_program(rng, 15) for _ in range(2000)]
-diff = viol = 0
-for instrs in progs:
-    out_m, w_m = run_instrs(instrs, m=True)
-    out_0, _ = run_instrs(instrs, m=False)
-    diff += (out_m != out_0)
-    viol += bool(k.check_invariants(w_m))
-# Negative control: the same comparison must SEE a difference when there is one.
-seen = sum(run_instrs(i, m=True, herzschlag=1)[0] != run_instrs(i, m=False, herzschlag=1)[0]
-           for i in progs)
-check("V4i 2000 random programs, closed world: identical under M", diff == 0 and viol == 0 and seen > 0,
-      ["outputs differing from karenz.World : %d" % diff,
-       "invariant violations under M        : %d" % viol,
-       "control (K=1, M vs no M) differing  : %d of 2000 -- the comparison can fire" % seen])
-
-# ---- V4 (ii) -- M under openings equals the closed world -------------------
-rows, ok = [], True
-for K in range(6):
-    for p in DEMO:
-        o = run(p, m=True, herzschlag=K)
-        ok &= (o == run(p, m=False))
-    rows.append("K=%d  D1-D4 under M identical to closed world" % K if ok else "K=%d  DEVIATION" % K)
-for p in DEMO:
-    o = run(p, m=True, zweit="zweit.krz")
-    ok &= (o == run(p, m=False))
-rows.append("second tenant (zweit.krz): %s" % ("identical" if ok else "DEVIATION"))
-
-rng = random.Random(20261202)
-diff = 0
-for instrs in progs:
-    K = rng.randint(1, 5)
-    tenant = k._random_program(rng, 30)
-    opened, _ = run_instrs(instrs, m=True, herzschlag=K, foreign=tenant)
-    closed, _ = run_instrs(instrs, m=False)
-    diff += (opened != closed)
-rows.append("2000 random programs, K in 1..5 plus random tenant: %d differ" % diff)
-check("V4ii under M, heartbeat and second tenant change nothing", ok and diff == 0, rows)
-
-print("%d of %d predictions confirmed." % (sum(results), len(results)))
-print("V3 and V5 are arguments, not runs -- see OPEN_WORLD.md.")
-ok_predictions = all(results)
-
-
 # ---- V3' -- added AFTER the run, not a prediction --------------------------
 # X_e "cooldown proportional to manufacturing cost": a value is readable once
 # the environment has ticked |kegel| times since it was made; program work is
@@ -180,17 +116,88 @@ class NurUmgebung(ZurechnungsWelt):
         return tid
 
 
-print("")
-print("V3' (added after the run): agreement of KARENZ-open (no M) with X_e")
-print("     K    programs identical    readings identical")
-for K in (0, 1, 2, 3, 5, 8, 13, 21):
-    same_p = same_r = total_r = 0
-    for instrs in progs:
-        a, _ = run_instrs(instrs, m=False, herzschlag=K)
-        b = lauf(NurUmgebung(), instrs, herzschlag=K)
-        same_p += (a == b)
-        same_r += sum(x == y for x, y in zip(a, b))
-        total_r += len(a)
-    print("    %3d   %4d / 2000            %5.1f %%" % (K, same_p, 100.0 * same_r / total_r))
+def main():
+    """Runs V1, V2, V4 and V3'. Returns the exit code."""
+    # ---- V1 -- heartbeat without M ---------------------------------------------
+    rows, ok = [], True
+    for K in range(6):
+        d1, d2, d3 = (run(p, m=False, herzschlag=K)[0] for p in DEMO[:3])
+        rows.append("K=%d  D1 %-30s D2 %-30s D3 %s" % (K, d1, d2, d3))
+        ok &= (d1 == "42") and ((d2 == "42") == (K >= 3)) and d3.startswith("unreif")
+    check("V1  heartbeat without M: D1 always, D2 from K>=3, D3 never (K<=5)", ok, rows)
 
-sys.exit(0 if ok_predictions else 1)
+    # ---- V2 -- duplicate without M ---------------------------------------------
+    rows, ok = [], True
+    for K in range(4):
+        p, q = run("duplikat.krz", m=False, herzschlag=K)
+        rows.append("K=%d  p %-30s q %s" % (K, p, q))
+        ok &= (p == "42") and ((q == "42") == (K >= 2))
+    check("V2  duplicate without M: the asymmetry ends at K=2", ok, rows)
+
+    # ---- V4 (i) -- M is inert in the closed world ------------------------------
+    same = all(run(p, m=True) == run(p, m=False) for p in DEMO)
+    check("V4i demo programs, closed world: identical under M", same,
+          ["%-16s %s" % (p, run(p, m=True)) for p in DEMO])
+
+    rng = random.Random(20260809)
+    progs = [k._random_program(rng, 15) for _ in range(2000)]
+    diff = viol = 0
+    for instrs in progs:
+        out_m, w_m = run_instrs(instrs, m=True)
+        out_0, _ = run_instrs(instrs, m=False)
+        diff += (out_m != out_0)
+        viol += bool(k.check_invariants(w_m))
+    # Negative control: the same comparison must SEE a difference when there is one.
+    seen = sum(run_instrs(i, m=True, herzschlag=1)[0] != run_instrs(i, m=False, herzschlag=1)[0]
+               for i in progs)
+    check("V4i 2000 random programs, closed world: identical under M", diff == 0 and viol == 0 and seen > 0,
+          ["outputs differing from karenz.World : %d" % diff,
+           "invariant violations under M        : %d" % viol,
+           "control (K=1, M vs no M) differing  : %d of 2000 -- the comparison can fire" % seen])
+
+    # ---- V4 (ii) -- M under openings equals the closed world -------------------
+    rows, ok = [], True
+    for K in range(6):
+        for p in DEMO:
+            o = run(p, m=True, herzschlag=K)
+            ok &= (o == run(p, m=False))
+        rows.append("K=%d  D1-D4 under M identical to closed world" % K if ok else "K=%d  DEVIATION" % K)
+    for p in DEMO:
+        o = run(p, m=True, zweit="zweit.krz")
+        ok &= (o == run(p, m=False))
+    rows.append("second tenant (zweit.krz): %s" % ("identical" if ok else "DEVIATION"))
+
+    rng = random.Random(20261202)
+    diff = 0
+    for instrs in progs:
+        K = rng.randint(1, 5)
+        tenant = k._random_program(rng, 30)
+        opened, _ = run_instrs(instrs, m=True, herzschlag=K, foreign=tenant)
+        closed, _ = run_instrs(instrs, m=False)
+        diff += (opened != closed)
+    rows.append("2000 random programs, K in 1..5 plus random tenant: %d differ" % diff)
+    check("V4ii under M, heartbeat and second tenant change nothing", ok and diff == 0, rows)
+
+    print("%d of %d predictions confirmed." % (sum(results), len(results)))
+    print("V3 and V5 are arguments, not runs -- see OPEN_WORLD.md.")
+    ok_predictions = all(results)
+
+
+    print("")
+    print("V3' (added after the run): agreement of KARENZ-open (no M) with X_e")
+    print("     K    programs identical    readings identical")
+    for K in (0, 1, 2, 3, 5, 8, 13, 21):
+        same_p = same_r = total_r = 0
+        for instrs in progs:
+            a, _ = run_instrs(instrs, m=False, herzschlag=K)
+            b = lauf(NurUmgebung(), instrs, herzschlag=K)
+            same_p += (a == b)
+            same_r += sum(x == y for x, y in zip(a, b))
+            total_r += len(a)
+        print("    %3d   %4d / 2000            %5.1f %%" % (K, same_p, 100.0 * same_r / total_r))
+
+    return 0 if ok_predictions else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
