@@ -19,6 +19,9 @@ abstract: >-
   a sensitivity check that breaks each of its six invariants on purpose, after
   the first control turned out to cover only one. Deliberately narrow: no
   Turing completeness, no concurrency, no security properties, no novelty claim.
+  Since 0.2, an open-world check: the effect holds only where every step is
+  attributed to its program; without attribution it degrades into a cooldown
+  proportional to the cost of making a value (OPEN_WORLD.md).
   Produced by an AI model (Claude Opus 5) working to the author's task statement,
   beside a counter-thread by GLM 5.1; see the README, "How this was made".
 keywords:
@@ -28,5 +31,5 @@ keywords:
   - falsification
   - transcendental-coding
 license: MIT
-version: "0.1"
+version: "0.2"
 date-released: "2026-12-02"
