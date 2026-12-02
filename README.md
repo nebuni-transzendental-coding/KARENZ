@@ -1,7 +1,7 @@
 # KARENZ
 
 **Type:** research artifact · not an application
-**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, 2026-11-30)
+**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose · open world: 5/5 predictions, holds under attribution only (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, `python3 offene_welt.py`, 2026-12-02)
 **Runs:** `python3 karenz.py demo` — no dependencies, standard library only, Python 3.12
 **Not included:** Turing completeness, concurrency, time, security/access control, novelty claim
 
@@ -83,8 +83,8 @@ in English in [`FILTERS.md`](FILTERS.md).
 **What came out, in one line:** of the three artifacts, KARENZ is the one where a
 premise produced a mechanism that none of the comparisons examined here (Related work,
 `CONCEPT.md` §4) predicts — and it
-holds only in a closed, single-program world, which the demo shows in the same
-output.
+holds only where every step is attributed to its program. Without attribution it
+degrades into a cost-proportional cooldown, which the demo shows in the same output.
 
 ---
 
@@ -99,6 +99,8 @@ python3 karenz.py falsifiziere    # "falsify!" - the six falsifiers T1-T6
 python3 karenz.py beweise         # "prove!" - checks the invariants of the hand proof
                                   #   in BEWEIS.md on 2000 random programs; not a proof
 python3 karenz.py lauf programme/naiv.krz   # "run" one program
+python3 offene_welt.py            # "open world" - F4: heartbeat and second program,
+                                  #   with and without attribution (OPEN_WORLD.md)
 ```
 
 German names in the code and the files, and what they mean:
@@ -112,6 +114,7 @@ German names in the code and the files, and what they mean:
 | `--herzschlag`, `--zweitprogramm`, `--interning`, `--karenz=const:K`, `--zeige-ist-schritt` | switches: *heartbeat*, *second program*, interning, fixed karenz, *show-is-a-step* |
 | `programme/*.krz` | example *programs*: `naiv` (naive), `optimiert` (optimised), `mehr_muehe` (more effort), `duplikat` (duplicate), `lesen_lesen` (read, read), `zweit` (second tenant) |
 | `pruefe_doku.py` | *check docs*: verifies that every quoted output in the documents matches a fresh run |
+| `offene_welt.py` | *open world*: runs the predictions in `OPEN_WORLD.md`; imports `karenz.py` and changes nothing in it |
 
 The switches (`--herzschlag`, `--interning`, `--karenz=const:K`,
 `--zweitprogramm=FILE`, `--zeige-ist-schritt`) are not conveniences. Each one
@@ -122,7 +125,7 @@ are the attacks, not the controls.
 
 ## What has been run
 
-All numbers below come from runs on **2026-11-30** (first recorded 2026-10-08, unchanged) on Python 3.12.8, against the
+All numbers below come from runs on **2026-12-02** (first recorded 2026-10-08, unchanged; the last row first recorded 2026-12-02) on Python 3.12.8, against the
 state of the repository described here.
 
 | Command | Result |
@@ -130,6 +133,7 @@ state of the repository described here.
 | `python3 karenz.py demo` | 5 demo lines, character for character identical with the transcript in `DESIGN.md` §6 |
 | `python3 karenz.py falsifiziere` | **6 of 6** expectations confirmed (T1–T6) |
 | `python3 karenz.py beweise` | 2000 random programs of 15 instructions, 6860 readings of which 2582 succeeded, **0 invariant violations** (I0–I5); negative control: 200 runs under a substrate that violates I2, **200 of 200** caught; sensitivity: each invariant broken on purpose in recorded runs, caught **I0 199/199 · I1 200/200 · I2 200/200 · I3 200/200 · I4 197/197 · I5 198/198** |
+| `python3 offene_welt.py` | **5 of 5** predictions confirmed (V1, V2, V4); with attribution, heartbeat K = 0…5 and a second program change no output of D1–D4, and attribution changes none of 2000 closed runs; without attribution a cost-proportional cooldown predicts **100 %** of readings from K = 5 on (`OPEN_WORLD.md`) |
 
 The random run is reproducible via a fixed seed.
 
@@ -168,12 +172,25 @@ In full in [`CONCEPT.md`](CONCEPT.md) §7. The load-bearing points:
 6. **Not:** novelty in the sense of "nothing like this has ever existed".
 
 Together with that, the load-bearing context assumption that T3 and T4 expose:
-the antagonism between efficiency and readability holds **only in a closed
-single-program world**. If the host adds any unattributed source of steps — idle
+the antagonism between efficiency and readability holds ~~**only in a closed
+single-program world**~~ **only where every step is attributed to its program.**
+If the host adds any unattributed source of steps — idle
 loop, GC thread, telemetry tick — or if a second user program runs in the same
 world, everything ripens for free and the thesis becomes invisible, without a
 single substrate rule being violated or a single character in the program being
 changed.
+
+*Correction (2026-12-02):* "a closed single-program world" named the condition and its
+only implementation as one thing. The condition is attribution: if a step ripens only
+cells of its own program and host steps ripen nothing, heartbeat and second program
+change no output, and in the closed world attribution changes nothing at all. Without
+it, KARENZ is not merely invisible but something else — a cooldown proportional to the
+cost of making a value, which predicts every reading once the environment ticks about
+as fast as the karenz. The part no comparison generates is exactly the part an
+unattributed world washes out. Attribution has two halves: the host attributes every
+step to its program, and the ripening rule gains one condition — same program. It is
+standard technique and not forced by the premise, so it narrows the claim instead of
+extending it. See [`OPEN_WORLD.md`](OPEN_WORLD.md).
 
 ---
 
@@ -282,6 +299,12 @@ design, hand proof and code — and GLM 5.1 (Zhipu AI) the counter-thread kept i
 Landeck's: which thread to keep and why, which claims to correct, and what to
 publish. The status line at the top is a measured run, with its command and date.
 
+`OPEN_WORLD.md` and `offene_welt.py` came later (2026-12-02) and from elsewhere: a critique
+of the three artifacts by another model (Grok, xAI) demanded an open world. The fourth
+filter, its predictions and the script were written by Claude Opus 5.5 with KARENZ's
+weak spots already known, which the document says. The filter is a draft and not part
+of the task statement in `process/`.
+
 ---
 
 ## Refute this
@@ -299,10 +322,12 @@ D2 and D3 together — please open an issue.
 | | |
 |---|---|
 | [FILTERS.md](FILTERS.md) | The three filters F1–F3 in English — the criteria all three artifacts are measured by |
+| [OPEN_WORLD.md](OPEN_WORLD.md) | A fourth filter, F4 (draft), and what it does to KARENZ: holds under attribution, a cooldown without it |
 | [CONCEPT.md](CONCEPT.md) | North star, constitutive property, F1/F2/F3, honesty boundary, glossary |
 | [DESIGN.md](DESIGN.md) | State model, step rule, instruction set, host contract, rejected families of premises |
 | [BEWEIS.md](BEWEIS.md) | The bounding theorem — theorems 1–5, corollary, machine cross-check, reach |
 | [karenz.py](karenz.py) | Reference implementation, demo, falsification suite, negative control |
+| [offene_welt.py](offene_welt.py) | The open-world run: predictions V1, V2, V4 and the comparison with the cooldown |
 | [programme/](programme/) | The `.krz` sources of the demo |
 | [process/](process/) | The shared task statement, the counter-thread and the two cross-reviews (German, unchanged) |
 

@@ -249,6 +249,13 @@ substrate cannot tell the two apart; it sees only kegel.** That is the sharpest
 form of the restriction: it is not the origin of the foreign work that carries
 the thesis, but solely its absence.
 
+*Addition (2026-12-02):* the restriction can be met by attribution instead of by one
+single program — if the host attributes every step and a step ripens only cells of its
+own program, T3 and T4 change no output, and in the closed world nothing changes at
+all. Then the substrate does tell the two apart, by one condition the premise does not
+produce. Without attribution, what is left is a cooldown proportional to the cost of
+making a value. Run and verdict in [`OPEN_WORLD.md`](OPEN_WORLD.md).
+
 ### 6.6 Karenz configuration (embedding) — *confirmed as T5*
 If `karenz` is configurable (`--karenz=const:1`, `--karenz=0`), the
 antimonotonicity disappears and with it the difference from X_b. Measured: D3

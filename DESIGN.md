@@ -145,6 +145,13 @@ The switches `--herzschlag`, `--zweitprogramm`, `--karenz=const:K` and
 (§8). They are not conveniences. They sit in the artifact so that the
 break can be demonstrated instead of asserted.
 
+*Addition (2026-12-02):* H1 and H2 are one way to meet the condition, not the only one.
+Attribution meets it too: the host attributes every step to its program, and the step
+rule of §2 ripens only cells of the same program; host steps ripen nothing. Under that
+rule a heartbeat and a second program change no output, and in the closed world the
+rule changes nothing. The reference host keeps H1 and H2 and `karenz.py` is unchanged;
+the attributed variant lives in `offene_welt.py`, see [`OPEN_WORLD.md`](OPEN_WORLD.md).
+
 ---
 
 ## 6. Demo — what happens on screen

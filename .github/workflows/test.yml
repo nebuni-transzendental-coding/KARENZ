@@ -30,3 +30,7 @@ jobs:
       # comparison, so the promise can fail here instead of quietly rotting.
       - name: documentation quotes match the run
         run: python3 pruefe_doku.py
+      # OPEN_WORLD.md states five predictions and their run. Without this step the
+      # status line would quote a run nothing repeats.
+      - name: open world, with and without attribution
+        run: python3 offene_welt.py
