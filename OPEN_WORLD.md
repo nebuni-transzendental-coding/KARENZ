@@ -3,7 +3,7 @@
 **Status:** 5/5 predictions confirmed, written before the script existed (`python3 offene_welt.py`, 2026-12-02)
 **Result in one line:** KARENZ holds in an open world if every step is attributed to its
 program; without attribution it degrades into a cost-proportional cooldown.
-**Not included:** a test of the filter on an artifact it was not written against
+**Applied since:** to ANANKE, the first artifact it was not written against — see *Since then* at the end
 
 ---
 
@@ -54,6 +54,9 @@ Write down per opening what you expect BEFORE the run — as in F3.
 result — then F1/F2 on what is LEFT in the open world: which partial property survives,
 and does a finer X predict exactly that? The closed world must then be stated as the
 CONDITION of the generative part, not as a simplification.
+
+**If F1 has already failed** (*added 2026-12-02, after applying F4 to ANANKE*): apply
+F4 to the claim the artifact still makes — for ANANKE, the binding claim.
 
 **What F4 does not demand:** that the artifact pass in the open world. It forbids only
 passing the closed world off as a simplification when it is in truth the condition.
@@ -164,3 +167,15 @@ implementation as one thing.
 
 A host that does not keep attribution cannot be defended against from inside a program.
 There KARENZ is a cooldown, and D5 keeps showing it.
+
+---
+
+## Since then (2026-12-02)
+
+F4 was applied to ANANKE, which it was not written against
+([ANANKE/OPEN_WORLD.md](https://github.com/nebuni-transzendental-coding/ANANKE/blob/master/OPEN_WORLD.md)).
+There it passed unchanged: more contexts, a lossy transport and forging tenants break
+nothing, and the open world shows only who the Other is — whoever connected the name
+first. Two artifacts, two different outcomes: F4 does not pass everything and does not
+fail everything. Two samples, one of them the one it was written against. The run also
+found a gap in the wording, now closed above: what to test when F1 has already failed.
