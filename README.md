@@ -163,7 +163,11 @@ In full in [`CONCEPT.md`](CONCEPT.md) §7. The load-bearing points:
 1. **Not:** "a program cannot suffice unto itself." It can. Ballast that is
    foreign to it suffices.
 2. **Not:** "only useless work pays." D4 shows the opposite. All that is claimed
-   is: work **inside the kegel** does not pay.
+   is: work **inside the kegel** does not pay. Nor is the price a fixed overhead:
+   N independent values of karenz k in one program pay for each other, and all N
+   become readable after (N+1)·k steps, so the share of ballast falls as 1/N. What
+   stays silent is a program that works on one kegel only. *(Added 2026-12-03, after
+   a model review measured it; follows from the reading rule and generalises D4.)*
 3. **Not:** a statement about time, concurrency or distribution. KARENZ has no
    clock and no nondeterminism.
 4. **Not:** computational power. v0 has no data-dependent loops and no
@@ -272,6 +276,12 @@ in [`BEWEIS.md`](BEWEIS.md) §2 and §4 and in [`FILTERS.md`](FILTERS.md).
   against it; KARENZ accounts per value, and the same ballast pays. A scheduler
   gets D3 right and D1/D2 backwards, proof-of-work the reverse (X_d in
   `CONCEPT.md` §4–5, added 2026-10-08).
+- **Read-copy-update and quiescent-state-based reclamation** release an object once
+  the other threads have passed a quiescent state — foreign progress frees it, as
+  foreign steps ripen a value here. But the grace period does not grow with the work
+  spent making the object, and readers are never blocked, so it predicts neither D3 nor
+  D1 against D2. *(Added 2026-12-03, raised in a model review as a closer relative than
+  GC promotion.)*
 - **Taint and information-flow tracking** propagate dependency sets as KARENZ does
   with kegels, but only to forbid flows, never to credit them (X_c).
 - **Esoteric programming languages** — see Daniel Temkin, *Forty-Four Esolangs*

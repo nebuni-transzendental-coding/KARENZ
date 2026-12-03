@@ -157,6 +157,9 @@ def parse(source):
         if line.startswith("wiederhole "):
             head, rest = line.split(":", 1)
             n = int(head.split(None, 1)[1])
+            if n < 0:
+                # Added 2026-12-03: a negative count used to parse as nothing.
+                raise SyntaxError("line %d: wiederhole needs a count of 0 or more" % no)
             instrs.extend([parse_one(rest.strip(), no)] * n)
         else:
             instrs.append(parse_one(line, no))
