@@ -194,7 +194,7 @@ def main():
             same_p += (a == b)
             same_r += sum(x == y for x, y in zip(a, b))
             total_r += len(a)
-        print("    %3d   %4d / 2000            %5.1f %%" % (K, same_p, 100.0 * same_r / total_r))
+        print("    %3d   %4d / 2000            %4d / %d" % (K, same_p, same_r, total_r))
 
     return 0 if ok_predictions else 1
 

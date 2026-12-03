@@ -131,11 +131,14 @@ Measured *after* the run, not predicted: KARENZ in the open world without M agai
 
 | K | programs with identical output | readings identical |
 |---|---|---|
-| 0 | 294 / 2000 | 47.0 % |
-| 1 | 1766 / 2000 | 96.4 % |
-| 2 | 1954 / 2000 | 99.3 % |
-| 3 | 1992 / 2000 | 99.9 % |
-| 5, 8, 13, 21 | 2000 / 2000 | 100.0 % |
+| 0 | 294 / 2000 | 3221 / 6860 |
+| 1 | 1766 / 2000 | 6611 / 6860 |
+| 2 | 1954 / 2000 | 6814 / 6860 |
+| 3 | 1992 / 2000 | 6852 / 6860 |
+| 5, 8, 13, 21 | 2000 / 2000 | 6860 / 6860 |
+
+*Changed 2026-12-03:* the last column gave percentages; it now gives the counts they came
+from — same seed, same run (`python3 offene_welt.py`). No number without its denominator.
 
 Limit: the random programs have small kegels. How fast X_e takes over depends on K
 relative to the typical karenz; programs with large kegels need a larger K. The

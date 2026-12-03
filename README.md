@@ -133,7 +133,7 @@ state of the repository described here.
 | `python3 karenz.py demo` | 5 demo lines, character for character identical with the transcript in `DESIGN.md` §6 |
 | `python3 karenz.py falsifiziere` | **6 of 6** expectations confirmed (T1–T6) |
 | `python3 karenz.py beweise` | 2000 random programs of 15 instructions, 6860 readings of which 2582 succeeded, **0 invariant violations** (I0–I5); negative control: 200 runs under a substrate that violates I2, **200 of 200** caught; sensitivity: each invariant broken on purpose in recorded runs, caught **I0 199/199 · I1 200/200 · I2 200/200 · I3 200/200 · I4 197/197 · I5 198/198** |
-| `python3 offene_welt.py` | **5 of 5** predictions confirmed (V1, V2, V4); with attribution, heartbeat K = 0…5 and a second program change no output of D1–D4, and attribution changes none of 2000 closed runs; without attribution a cost-proportional cooldown predicts **100 %** of readings from K = 5 on (`OPEN_WORLD.md`) |
+| `python3 offene_welt.py` | **5 of 5** predictions confirmed (V1, V2, V4); with attribution, heartbeat K = 0…5 and a second program change no output of D1–D4, and attribution changes none of 2000 closed runs; without attribution a cost-proportional cooldown predicts **every reading** from K = 5 on (6860 of 6860) (`OPEN_WORLD.md`) |
 
 The random run is reproducible via a fixed seed.
 
