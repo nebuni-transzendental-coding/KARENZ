@@ -1,7 +1,7 @@
 # KARENZ
 
 **Type:** research artifact · not an application
-**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose · open world: 5/5 predictions, holds under attribution only (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, `python3 offene_welt.py`, 2026-12-02)
+**Status:** 6/6 falsifiers confirmed · 0 invariant violations in 2000 runs · each of 6 invariants caught when broken on purpose · open world: 5/5 predictions, holds under attribution only (`python3 karenz.py falsifiziere`, `python3 karenz.py beweise`, `python3 offene_welt.py`, 2026-12-03)
 **Runs:** `python3 karenz.py demo` — no dependencies, standard library only, Python 3.12
 **Not included:** Turing completeness, concurrency, time, security/access control, novelty claim
 
@@ -125,7 +125,7 @@ are the attacks, not the controls.
 
 ## What has been run
 
-All numbers below come from runs on **2026-12-02** (first recorded 2026-10-08, unchanged; the last row first recorded 2026-12-02) on Python 3.12.8, against the
+All numbers below come from runs on **2026-12-03** (first recorded 2026-10-08, unchanged; the last row first recorded 2026-12-02) on Python 3.12.8, against the
 state of the repository described here.
 
 | Command | Result |
